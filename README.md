@@ -14,6 +14,8 @@ Everything is in one file, `index.html`. There is no build step, no framework an
 - **Standings:** once all 9 holes of a match are marked, the team with more hole points wins the match and gets **1 point**, whatever the margin. A match level on hole points gives ½ each. Matches in progress show their live hole score but add nothing yet. Half the matches plus ½ wins the trophy.
 - **Handicaps:** fourball and singles cards take each player's strokes in the match. Greensome cards take each pair's 9-hole team handicap, and the higher pair receives the difference. A gold dot marks the holes where strokes fall, based on the stroke index set under ⚙.
 - **Players:** the 21 players are listed in `PLAYERS` in `index.html`, and the name fields suggest them as you type. Matches are added in the app with "+ Lägg till …" once the draw is made.
+- **Team photos:** on the Lagen tab, tap "Ladda upp lagbild" on each team's card. Once Firebase is connected, the photo is shared with everyone.
+- **All-time tally:** the Start and Ställning tabs show trophies won over the years (HGC 2, HHH 0). This year's winner is added automatically once decided. The earlier titles are set in `PAST_TITLES` in `index.html`.
 - **Trophy photo:** put a file called `Trophy.jpeg` next to `index.html` and it appears on the Start tab.
 
 ---

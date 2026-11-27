@@ -163,14 +163,36 @@
   .cd-live{ font-size:22px; font-weight:700; font-family:"Cormorant Garamond",Georgia,serif; padding:4px 0; }
   .cd-mini{ font-size:10.5px; color:var(--ink-soft); margin-top:8px; }
 
-  .roster{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .roster h3{ margin:0 0 6px; font-family:"Cormorant Garamond",Georgia,serif; font-size:24px; display:flex; align-items:center; gap:7px; }
-  .roster h3 i{ width:8px; height:8px; border-radius:50%; display:block; }
-  .roster .count{ font-size:10px; color:var(--ink-soft); letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px; }
-  .roster ol{ list-style:none; margin:0; padding:0; }
-  .roster li{ display:flex; align-items:center; gap:7px; padding:5px 0; border-bottom:1px solid var(--line); font-size:12px; }
-  .roster li:last-child{ border-bottom:none; }
-  .roster li small{ display:block; font-size:10px; color:var(--brass); }
+  .titles{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 12px; text-align:center; margin-bottom:14px; }
+  .titles-label{ font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--brass); font-weight:600; }
+  .titles-row{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; }
+  .t-side{ flex:1; max-width:150px; border-radius:12px; padding:10px 6px; background:var(--bg-deep); border:1px solid var(--line); }
+  .t-side.row .t-n{ color:var(--row); } .t-side.eur .t-n{ color:var(--eur); }
+  .t-side.lead.row{ border-color:var(--row); background:var(--row-soft); } .t-side.lead.eur{ border-color:var(--eur); background:var(--eur-soft); }
+  .t-n{ font-family:"Cormorant Garamond",Georgia,serif; font-size:46px; font-weight:700; line-height:1; }
+  .t-team{ font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-top:4px; }
+  .t-cup{ font-size:26px; }
+  .titles-note{ font-size:11px; color:var(--ink-soft); margin-top:9px; }
+  .team-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:14px; }
+  .team-pic{ position:relative; aspect-ratio:4/3; background:radial-gradient(circle at 50% 40%, #1b4331, #07140e); border-bottom:1px solid var(--line); }
+  .team-pic img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .team-pic .ph{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+  .team-pic .ph b{ font-family:"Cormorant Garamond",Georgia,serif; font-size:72px; color:rgba(214,183,116,.8); line-height:1; }
+  .team-pic .ph span{ font-size:11px; color:var(--ink-soft); }
+  .team-pic::after{ content:""; position:absolute; inset:auto 0 0; height:45%; background:linear-gradient(to top, rgba(7,20,14,.92), transparent); pointer-events:none; }
+  .team-pic .tag{ position:absolute; top:10px; left:10px; z-index:1; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; background:rgba(7,20,14,.85); border:1px solid rgba(200,164,93,.45); font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .team-pic .tag i{ width:7px; height:7px; border-radius:50%; display:block; }
+  .team-pic .pic-actions{ position:absolute; top:10px; right:10px; z-index:1; display:flex; gap:6px; }
+  .team-pic .pic-actions label, .team-pic .pic-actions button{ padding:5px 11px; border-radius:20px; font-size:11px; font-weight:700; border:none; cursor:pointer; }
+  .team-pic .pic-actions label{ background:var(--brass); color:var(--bg-deep); }
+  .team-pic .pic-actions button{ background:rgba(7,20,14,.8); color:var(--ink-soft); border:1px solid var(--line-strong); }
+  .team-pic input[type=file]{ display:none; }
+  .team-pic .team-title{ position:absolute; left:14px; right:14px; bottom:10px; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+  .team-pic .team-title h3{ margin:0; font-family:"Cormorant Garamond",Georgia,serif; font-size:40px; line-height:1; }
+  .team-pic .team-title span{ padding:4px 9px; border-radius:10px; background:rgba(7,20,14,.85); border:1px solid rgba(200,164,93,.45); color:var(--brass-hi); font-size:11px; font-weight:600; }
+  .team-list{ list-style:none; margin:0; padding:8px 12px 10px; display:grid; grid-template-columns:1fr 1fr; column-gap:12px; }
+  .team-list li{ display:flex; align-items:center; gap:7px; padding:5px 0; border-bottom:1px solid var(--line); font-size:12px; min-width:0; }
+  .team-list li small{ display:block; font-size:10px; color:var(--brass); }
   .av{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700; flex-shrink:0; object-fit:cover; }
   .av.a{ background:var(--row-soft); color:var(--row); border:1px solid var(--row); }
   .av.b{ background:var(--eur-soft); color:var(--eur); border:1px solid var(--eur); }
@@ -263,6 +285,9 @@
   }
   let photos = [];
   let uploading = 0;
+  // Team photos live in media/team_row and media/team_eur, one image each
+  let teamPhotos = { row:null, eur:null };
+  let teamUploading = { row:false, eur:false };
 
   const HOLES = [1,2,3,4,5,6,7,8,9];
 
@@ -287,6 +312,9 @@
       {n:'Mattias Blomqvist'}, {n:'Mattias Modigh'}, {n:'Staffan Dahl'}, {n:'Tobias Dahlström'}, {n:'Henrik Sonerud'}
     ]
   };
+
+  // Trophies won in earlier HHH v HGC editions. This year's winner is added automatically once decided.
+  const PAST_TITLES = { row:0, eur:2 };
 
   const PRELOAD_FOURBALL = [];
   const PRELOAD_GREENSOME = [];
@@ -391,6 +419,15 @@
           .sort((a,b)=>(b.ts||0)-(a.ts||0));
         safeRender();
       }, e=>console.error('photos sub', e));
+      db.collection('media').onSnapshot(snap=>{
+        const next = { row:null, eur:null };
+        (snap && snap.docs ? snap.docs : []).forEach(x=>{
+          const d = x.exists===false ? null : x.data();
+          if(d && d.url && (x.id==='team_row' || x.id==='team_eur')) next[x.id.slice(5)] = d.url;
+        });
+        teamPhotos = next;
+        safeRender();
+      }, e=>console.error('media sub', e));
       db.collection('matches').onSnapshot(snap=>{
         if(snap && snap.docs) snap.docs.forEach(applyMatchDoc);
         ensureObjects(); safeRender();
@@ -735,12 +772,36 @@
     return {row, eur, decidedCount, total, lines};
   }
 
+  // 'row' / 'eur' once a team has more than half the available points, else ''
+  function cupWinner(r){
+    const toWin = r.total/2 + 0.5;
+    return r.total && r.row>=toWin ? 'row' : r.total && r.eur>=toWin ? 'eur' : '';
+  }
+
+  // All-time tally of trophies, earlier editions plus 2027 once it is decided
+  function titlesBlock(){
+    const w = cupWinner(computeAllPoints());
+    const row = PAST_TITLES.row + (w==='row'?1:0), eur = PAST_TITLES.eur + (w==='eur'?1:0);
+    const lead = row>eur ? 'row' : eur>row ? 'eur' : '';
+    const name = s => s==='row' ? meta.teamRow : meta.teamEur;
+    const note = lead ? `Team ${esc(name(lead))} leder ${Math.max(row,eur)}–${Math.min(row,eur)} i pokaler` : `Lika ${row}–${eur} i pokaler`;
+    return `<div class="titles">
+      <div class="titles-label">Totalställning genom åren</div>
+      <div class="titles-row">
+        <div class="t-side row ${lead==='row'?'lead':''}"><div class="t-n">${row}</div><div class="t-team">Team ${esc(meta.teamRow)}</div></div>
+        <div class="t-cup" aria-hidden="true">🏆</div>
+        <div class="t-side eur ${lead==='eur'?'lead':''}"><div class="t-n">${eur}</div><div class="t-team">Team ${esc(meta.teamEur)}</div></div>
+      </div>
+      <div class="titles-note">${note}${w ? ' (inkl. 2027)' : ' · 2027 avgörs 22 maj'}</div>
+    </div>`;
+  }
+
   function renderLeaderboard(){
     const r = computeAllPoints();
     const denom = Math.max(r.total,1);
     const rowPct = r.row/denom*100, eurPct = r.eur/denom*100, restPct = Math.max(0,100-rowPct-eurPct);
     const toWin = r.total/2 + 0.5;
-    const winner = r.total && r.row>=toWin ? meta.teamRow : r.total && r.eur>=toWin ? meta.teamEur : '';
+    const w = cupWinner(r), winner = w==='row' ? meta.teamRow : w==='eur' ? meta.teamEur : '';
     // Hole score while playing; once finished, the hole score plus the match point (1–0, 0–1, ½–½)
     function fmtLine(l){
       const st = l.status;
@@ -767,6 +828,7 @@
       ${winner ? `<div class="win-note">Team ${esc(winner)} har vunnit pokalen!</div>` : ''}
       <div class="empty-note" style="margin-bottom:14px;">${r.decidedCount} av ${r.total} matcher klara${r.total?` · ${fmtPts(toWin)} poäng vinner pokalen`:''}<br>1 poäng per vunnen match, ½ var vid delad match</div>
       ${TYPES.map(block).join('')}
+      ${titlesBlock()}
     </div>`;
   }
 
@@ -784,18 +846,31 @@
         </div>
       </div>
       <div class="countdown" id="countdown">${countdownInner()}</div>
+      ${titlesBlock()}
     </div>`;
   }
 
   function renderInfo(){
-    const team = (side, name) => `<div>
-        <h3><i style="background:var(--${side})"></i>${esc(name)}</h3>
-        <div class="count">${PLAYERS[side].length} spelare</div>
-        <ol>${PLAYERS[side].map(p=>`<li>${avatar(p.n, side==='row'?'a':'b')}<div>${esc(p.n)}${p.role?`<small>${esc(p.role)}</small>`:''}</div></li>`).join('')}</ol>
+    const team = side => {
+      const name = side==='row' ? meta.teamRow : meta.teamEur, url = teamPhotos[side], busy = teamUploading[side];
+      const pic = url ? `<img src="${esc(url)}" alt="Lagbild Team ${esc(name)}">`
+        : `<div class="ph"><b>${esc(name)}</b><span>Ingen lagbild ännu</span></div>`;
+      return `<div class="team-card">
+        <div class="team-pic">
+          ${pic}
+          <span class="tag"><i style="background:var(--${side})"></i>Team ${esc(name)}</span>
+          <div class="pic-actions">
+            ${url && !busy ? `<button data-teamphoto-del="${side}">Ta bort</button>` : ''}
+            <label>${busy ? 'Laddar upp…' : url ? 'Byt lagbild' : 'Ladda upp lagbild'}<input type="file" accept="image/*" data-teamphoto="${side}"></label>
+          </div>
+          <div class="team-title"><h3>${esc(name)}</h3><span>${PLAYERS[side].length} spelare</span></div>
+        </div>
+        <ol class="team-list">${PLAYERS[side].map(p=>`<li>${avatar(p.n, side==='row'?'a':'b')}<div>${esc(p.n)}${p.role?`<small>${esc(p.role)}</small>`:''}</div></li>`).join('')}</ol>
       </div>`;
+    };
     return `<div class="panel">
       <div class="section-title">Lagen · ${PLAYERS.row.length + PLAYERS.eur.length} spelare</div>
-      <div class="setup-block roster">${team('row', 'Team '+meta.teamRow)}${team('eur', 'Team '+meta.teamEur)}</div>
+      ${team('row')}${team('eur')}
       <div class="section-title">Programmet</div>
       ${PROGRAM.map((day,k)=>`<div class="setup-block">
         <span class="day-tag ${k?'alt':''}">${esc(day.day)}</span>
@@ -912,6 +987,8 @@
     const photoInput = document.getElementById('photo-input');
     if(photoInput) photoInput.addEventListener('change', e=>{ handleFiles(Array.from(e.target.files||[])); });
     document.querySelectorAll('[data-delphoto]').forEach(b=> b.addEventListener('click', ()=> deletePhoto(b.dataset.delphoto)));
+    document.querySelectorAll('[data-teamphoto]').forEach(inp=> inp.addEventListener('change', e=>{ const f = e.target.files && e.target.files[0]; if(f) setTeamPhoto(inp.dataset.teamphoto, f); }));
+    document.querySelectorAll('[data-teamphoto-del]').forEach(b=> b.addEventListener('click', ()=> removeTeamPhoto(b.dataset.teamphotoDel)));
     document.querySelectorAll('[data-si]').forEach(inp=> inp.addEventListener('input', (e)=>{ e.target.value = e.target.value.replace(/[^0-9]/g,''); }));
 
     document.querySelectorAll('[data-clear]').forEach(btn=> btn.addEventListener('click', async ()=>{
@@ -1020,6 +1097,35 @@
       uploading = Math.max(0, uploading-1); render();
     }
     uploading = 0; render();
+  }
+
+  async function setTeamPhoto(side, file){
+    if(!db || (side!=='row' && side!=='eur')) return;
+    teamUploading[side] = true; render();
+    try{
+      // A little larger and sharper than the photo wall, since it is the team's banner
+      let url = await downscale(file, 1400, 0.72);
+      if(url.length > 900000) url = await downscale(file, 1000, 0.6);
+      if(url.length > 900000) throw new Error('Image too large after resizing');
+      await db.doc('media/team_'+side).set({ url, name:file.name||'', ts:Date.now() });
+      teamPhotos[side] = url;
+    }catch(err){
+      console.error('team photo failed', err);
+      const quota = err && /quota|exceeded/i.test(err.name+' '+err.message);
+      alert(quota
+        ? 'Enhetens lagring för foton är full. Koppla in Firebase (se README) så sparas de ordentligt.'
+        : 'Kunde inte spara lagbilden.');
+    }
+    teamUploading[side] = false; render();
+  }
+
+  async function removeTeamPhoto(side){
+    if(!confirm('Ta bort lagbilden för Team ' + (side==='row'?meta.teamRow:meta.teamEur) + '?')) return;
+    try{
+      if(db) await db.doc('media/team_'+side).delete();
+      teamPhotos[side] = null;
+    }catch(e){ console.error('delete team photo failed', e); }
+    render();
   }
 
   async function deletePhoto(pid){
