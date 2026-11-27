@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07140e">
+<title>Yngsjö Open 2027 · Live Scoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d2118; --bg-deep:#07140e; --card:#122c20; --card-2:#0f261b; --field:#07140e;
+    --line:rgba(200,164,93,.28); --line-strong:rgba(200,164,93,.5);
+    --ink:#f7f5ef; --ink-soft:#b8b19d; --ink-faint:#7f8a7f;
+    --brass:#c8a45d; --brass-hi:#e5cd96; --brass-deep:#a5823d;
+    --row:#c8a45d; --row-soft:rgba(200,164,93,.16); --row-ink:#07140e;
+    --eur:#5bb58a; --eur-soft:rgba(91,181,138,.16); --eur-ink:#07140e;
+    --tie:#d8d0bc;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--bg); color:var(--ink); font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; min-height:100vh;
+    background-image:radial-gradient(circle at 50% 0%, rgba(200,164,93,.10) 0%, rgba(13,33,24,0) 55%); background-attachment:fixed; }
+  .display{ font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif; }
+  .tnum{ font-variant-numeric:tabular-nums; }
+  #app{ max-width:480px; margin:0 auto; padding-bottom:calc(40px + env(safe-area-inset-bottom,0px)); }
+  input,select,button{ font-family:inherit; color:inherit; }
+
+  header.top{ background:rgba(7,20,14,.96); padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px; border-bottom:1px solid var(--line-strong); position:sticky; top:0; z-index:20; }
+  header.top .crest-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .head-left{ display:flex; align-items:center; gap:11px; min-width:0; }
+  .crest{ width:42px; height:42px; border-radius:50%; background:#133023; border:1px solid rgba(200,164,93,.55); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--brass); }
+  .crest svg{ width:25px; height:25px; }
+  header.top h1{ font-size:21px; margin:0; letter-spacing:.06em; font-weight:700; text-transform:uppercase; line-height:1; }
+  header.top .sub{ font-size:10px; color:var(--brass); margin-top:4px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; }
+  .gear{ background:none;border:1px solid var(--line-strong);color:var(--ink-soft);border-radius:10px;padding:6px 10px;font-size:13px; }
+
+  .cd-bar{ background:var(--card-2); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 10px; font-size:12px; }
+  .cd-bar .cd-t{ font-variant-numeric:tabular-nums; font-weight:700; font-size:13px; color:var(--brass-hi); }
+  .cd-bar .cd-s{ font-size:10px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.12em; }
+
+  nav.tabs{ display:flex; background:rgba(7,20,14,.94); position:sticky; top:calc(65px + env(safe-area-inset-top,0px)); z-index:19; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
+  nav.tabs::-webkit-scrollbar{ display:none; }
+  nav.tabs button{ flex:1 0 auto; border:none; background:none; padding:11px 9px; font-size:12px; font-weight:600; color:var(--ink-soft); border-bottom:2px solid transparent; white-space:nowrap; }
+  nav.tabs button.active{ color:var(--brass-hi); border-bottom-color:var(--brass); }
+
+  .panel{ padding:14px 12px 4px; }
+  .section-title{ font-size:11px; text-transform:uppercase; letter-spacing:.18em; color:var(--brass); font-weight:600; margin:16px 4px 8px; display:flex; justify-content:space-between; align-items:center; }
+  .nine-pill{ font-size:10px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:3px 9px; text-transform:none; letter-spacing:0; color:var(--ink-soft); }
+
+  .match-card{ background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; overflow:hidden; }
+  .match-head{ display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer; }
+  .match-num{ width:24px;height:24px;border-radius:50%;background:transparent;border:1px solid var(--brass);color:var(--brass-hi); font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .match-names{ flex:1; min-width:0; }
+  .name-input{ font-size:13.5px; font-weight:600; border:none; background:transparent; width:100%; padding:2px 0; border-bottom:1px dashed transparent; }
+  .name-input:focus{ outline:none; border-bottom:1px dashed var(--ink-soft); }
+  .name-input.row{ color:var(--row); }
+  .name-input.eur{ color:var(--eur); }
+  .name-input::placeholder{ color:var(--ink-faint); font-weight:400; }
+  .name-row{ display:flex; align-items:center; gap:4px; }
+  .hcp-input{ width:36px; font-size:11px; color:var(--ink-soft); border:none; background:transparent; text-align:right; border-bottom:1px dashed transparent; }
+  .hcp-input:focus{ outline:none; border-bottom:1px dashed var(--ink-soft); }
+  .hcp-input::placeholder{ color:var(--ink-faint); }
+  .vs-mini{ font-size:9.5px; color:var(--ink-faint); margin:0; font-style:italic; }
+  .status-chip{ font-size:10px; font-weight:700; padding:5px 8px; border-radius:20px; white-space:nowrap; background:rgba(255,255,255,.06); color:var(--ink-soft); flex-shrink:0; }
+  .status-chip.row{ background:var(--row-soft); color:var(--row); }
+  .status-chip.eur{ background:var(--eur-soft); color:var(--eur); }
+  .status-chip.final{ background:var(--brass); color:var(--bg-deep); }
+  .caret{ color:var(--ink-soft); font-size:11px; transition:transform .15s; flex-shrink:0; }
+  .match-card.open .caret{ transform:rotate(180deg); }
+
+  .match-body{ display:none; border-top:1px solid var(--line); padding:10px 10px 14px; background:var(--card-2); }
+  .match-card.open .match-body{ display:block; }
+
+  .strokes-note{ font-size:11px; color:var(--ink-soft); margin-bottom:8px; display:flex; align-items:center; gap:5px; flex-wrap:wrap; line-height:1.5; }
+  .strokes-note input{ width:34px; text-align:center; border:1px solid var(--line-strong); border-radius:6px; font-size:11px; height:24px; background:var(--field); }
+  .strokes-note strong{ color:var(--ink); }
+  table.grid{ border-collapse:collapse; width:100%; }
+  table.grid th, table.grid td{ padding:2px; text-align:center; }
+  table.grid th{ font-size:10px; color:var(--ink-soft); font-weight:600; }
+  table.grid td.rowlabel{ text-align:left; font-size:10.5px; font-weight:700; width:60px; padding-right:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:60px; }
+  table.grid td.rowlabel.row{ color:var(--row); } table.grid td.rowlabel.eur{ color:var(--eur); }
+  .res-btn{ width:100%; max-width:30px; height:30px; border:1px solid var(--line-strong); border-radius:6px; background:var(--field); padding:0; font-size:13px; font-weight:800; color:var(--ink-soft); cursor:pointer; }
+  .res-btn.win.row{ background:var(--row); border-color:var(--row); color:var(--row-ink); }
+  .res-btn.win.eur{ background:var(--eur); border-color:var(--eur); color:var(--eur-ink); }
+  .res-btn.tie{ background:var(--tie); border-color:var(--tie); color:var(--bg-deep); }
+  .res-btn.loss{ color:var(--ink-faint); font-weight:600; background:transparent; border-color:var(--line); }
+  td.strokehint{ position:relative; }
+  .dot{ position:absolute; top:1px; right:6px; width:5px;height:5px;border-radius:50%;background:var(--brass-hi); }
+
+  .live-status{ margin-top:10px; text-align:center; font-size:13px; font-weight:700; padding:9px; border-radius:10px; background:rgba(255,255,255,.05); }
+  .live-status.row{ background:var(--row-soft); color:var(--row); }
+  .live-status.eur{ background:var(--eur-soft); color:var(--eur); }
+  .live-status.final{ background:var(--brass); color:var(--bg-deep); }
+
+  .row-actions{ display:flex; justify-content:space-between; margin-top:8px; align-items:center; }
+  .link-btn{ background:none;border:none;color:#e3a1a1;font-size:11px;text-decoration:underline;padding:4px; }
+  .link-btn.muted{ color:var(--ink-soft); }
+
+  .add-match-btn{ width:100%; padding:12px; border:1.5px dashed var(--line-strong); background:none; border-radius:14px; color:var(--brass-hi); font-size:13px; font-weight:600; margin:6px 0 16px; }
+  .empty-note{ font-size:11.5px; color:var(--ink-soft); text-align:center; padding:16px 10px; line-height:1.5; }
+
+  .lb-total{ display:flex; align-items:stretch; gap:8px; margin-bottom:14px; }
+  .lb-box{ flex:1; border-radius:14px; padding:14px 6px; text-align:center; }
+  .lb-box.row{ background:var(--row); color:var(--row-ink); } .lb-box.eur{ background:var(--eur); color:var(--eur-ink); }
+  .lb-box .pts{ font-size:44px; font-weight:700; font-family:"Cormorant Garamond",Georgia,serif; line-height:1; }
+  .lb-box .lbl{ font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-top:4px; }
+  .lb-mid{ display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; color:var(--ink-soft); width:44px; text-align:center; }
+  .bar{ height:10px; border-radius:6px; background:var(--bg-deep); border:1px solid var(--line); overflow:hidden; display:flex; margin-bottom:14px; }
+  .bar .fill-row{ background:var(--row); } .bar .fill-eur{ background:var(--eur); }
+  .lb-format{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
+  .lb-format h3{ margin:0 0 8px; font-size:19px; font-family:"Cormorant Garamond",Georgia,serif; }
+  .lb-line{ display:flex; justify-content:space-between; font-size:12px; padding:5px 0; border-bottom:1px dashed var(--line); gap:8px; }
+  .lb-line:last-child{ border-bottom:none; }
+  .lb-line span:first-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-line .pt{ font-weight:700; min-width:38px; text-align:right; flex-shrink:0; white-space:nowrap; }
+  .lb-line .pt.row{ color:var(--row); } .lb-line .pt.eur{ color:var(--eur); }
+  .win-note{ text-align:center; font-family:"Cormorant Garamond",Georgia,serif; font-size:22px; font-weight:700; color:var(--brass-hi); margin:-4px 0 12px; }
+
+  .setup-panel{ padding:14px 12px; }
+  .setup-panel p{ font-size:12px; color:var(--ink-soft); line-height:1.5; }
+  .setup-block{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:14px; }
+  .setup-block h3{ margin:0 0 8px; font-size:19px; font-family:"Cormorant Garamond",Georgia,serif; }
+  .field-row{ display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+  .field-row label{ font-size:11.5px; color:var(--ink-soft); width:90px; flex-shrink:0; }
+  .field-row input, .field-row select{ flex:1; height:34px; border:1px solid var(--line-strong); border-radius:8px; padding:0 8px; font-size:13px; background:var(--field); }
+  .si-grid{ display:grid; grid-template-columns:repeat(9,1fr); gap:5px; margin:10px 0; }
+  .si-cell{ text-align:center; }
+  .si-cell label{ font-size:9.5px; color:var(--ink-soft); display:block; margin-bottom:3px; }
+  .si-cell input{ width:100%; height:32px; text-align:center; border:1px solid var(--line-strong); border-radius:6px; font-size:12.5px; background:var(--field); }
+  .primary-btn{ background:var(--brass); color:var(--bg-deep); border:none; border-radius:12px; padding:12px 16px; font-size:13.5px; font-weight:700; width:100%; margin-top:4px; }
+  .ghost-btn{ background:none; border:1px solid var(--line-strong); color:var(--ink-soft); border-radius:12px; padding:10px 14px; font-size:12.5px; margin-top:8px; width:100%; }
+
+  .day-tag{ display:inline-block; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:4px 10px; border-radius:20px; background:var(--brass); color:var(--bg-deep); margin-bottom:8px; }
+  .day-tag.alt{ background:transparent; border:1px solid var(--line-strong); color:var(--brass-hi); }
+  .schedule-item{ display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .schedule-item:last-child{ border-bottom:none; }
+  .schedule-item .time{ font-weight:600; font-size:12px; width:82px; flex-shrink:0; color:var(--brass); }
+  .schedule-item .desc strong{ display:block; font-size:13px; }
+  .schedule-item .desc span{ font-size:11.5px; color:var(--ink-soft); line-height:1.45; }
+
+  .hero{ text-align:center; padding:26px 14px 22px; border:1px solid var(--line); border-radius:20px; margin-bottom:14px;
+    background:radial-gradient(circle at 50% 30%, rgba(200,164,93,.16) 0%, rgba(13,33,24,.5) 50%, rgba(7,20,14,.9) 100%); }
+  .hero .pill{ display:inline-flex; align-items:center; gap:8px; padding:5px 13px; border-radius:20px; background:rgba(7,20,14,.75); border:1px solid rgba(200,164,93,.5); font-size:10.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--brass-hi); }
+  .hero .pill i{ width:7px; height:7px; border-radius:50%; background:var(--brass); display:block; }
+  .hero h2{ font-family:"Cormorant Garamond",Georgia,serif; font-size:54px; line-height:.95; margin:16px 0 0; font-weight:700; text-shadow:0 6px 28px rgba(0,0,0,.8); }
+  .hero h2 span{ display:block; color:var(--brass); font-style:italic; font-weight:600; }
+  .hero p{ font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:19px; color:var(--ink); margin:12px 0 0; }
+  .hero-actions{ display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .hero-actions button{ padding:11px 18px; border-radius:14px; font-size:13px; font-weight:600; border:1px solid rgba(200,164,93,.45); background:rgba(13,33,24,.85); color:var(--ink); }
+  .hero-actions button.primary{ background:var(--brass); color:var(--bg-deep); border-color:var(--brass); }
+  .trophy-img{ width:100%; height:auto; display:block; border-radius:16px; border:1px solid var(--line-strong); margin-bottom:14px; }
+
+  .countdown{ background:var(--card); border-radius:16px; padding:14px 12px; text-align:center; margin-bottom:14px; border:1px solid var(--line); }
+  .countdown .cd-label{ font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--brass); font-weight:600; }
+  .cd-units{ display:flex; justify-content:center; gap:7px; margin-top:10px; }
+  .cd-unit{ background:var(--bg-deep); border:1px solid var(--line); border-radius:12px; padding:9px 0; flex:1; max-width:78px; }
+  .cd-num{ font-size:30px; font-weight:700; font-family:"Cormorant Garamond",Georgia,serif; line-height:1; font-variant-numeric:tabular-nums; }
+  .cd-unit:last-child .cd-num{ color:var(--brass-hi); }
+  .cd-word{ font-size:9.5px; color:var(--brass); margin-top:4px; letter-spacing:.12em; text-transform:uppercase; }
+  .cd-live{ font-size:22px; font-weight:700; font-family:"Cormorant Garamond",Georgia,serif; padding:4px 0; }
+  .cd-mini{ font-size:10.5px; color:var(--ink-soft); margin-top:8px; }
+
+  .roster{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .roster h3{ margin:0 0 6px; font-family:"Cormorant Garamond",Georgia,serif; font-size:24px; display:flex; align-items:center; gap:7px; }
+  .roster h3 i{ width:8px; height:8px; border-radius:50%; display:block; }
+  .roster .count{ font-size:10px; color:var(--ink-soft); letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px; }
+  .roster ol{ list-style:none; margin:0; padding:0; }
+  .roster li{ display:flex; align-items:center; gap:7px; padding:5px 0; border-bottom:1px solid var(--line); font-size:12px; }
+  .roster li:last-child{ border-bottom:none; }
+  .roster li small{ display:block; font-size:10px; color:var(--brass); }
+  .av{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700; flex-shrink:0; object-fit:cover; }
+  .av.a{ background:var(--row-soft); color:var(--row); border:1px solid var(--row); }
+  .av.b{ background:var(--eur-soft); color:var(--eur); border:1px solid var(--eur); }
+
+  .photo-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .photo-tile{ position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:var(--card); }
+  .photo-tile img{ width:100%; height:150px; object-fit:cover; display:block; }
+  .photo-cap{ font-size:10.5px; padding:5px 7px; color:var(--ink-soft); }
+  .photo-del{ position:absolute; top:5px; right:5px; background:rgba(7,20,14,.75); color:#fff; border:none; border-radius:8px; font-size:11px; padding:3px 8px; }
+  .upload-box{ border:1.5px dashed var(--line-strong); border-radius:14px; padding:18px 12px; text-align:center; margin-bottom:14px; background:var(--card); }
+  .upload-box label{ display:inline-block; background:var(--brass); color:var(--bg-deep); border-radius:12px; padding:11px 20px; font-size:13px; font-weight:700; }
+  .upload-box input[type=file]{ display:none; }
+  .upload-note{ font-size:11px; color:var(--ink-soft); margin-top:8px; }
+  .start-row{ font-size:11px; color:var(--ink-soft); margin-bottom:8px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .start-row select{ border:1px solid var(--line-strong); border-radius:6px; height:28px; font-size:11.5px; background:var(--field); padding:0 4px; }
+  .muted-mini{ font-size:10px; color:var(--ink-faint); }
+  .warn-banner{ background:rgba(200,164,93,.12); border:1px solid var(--brass); color:var(--brass-hi); border-radius:10px; padding:9px 11px; font-size:11.5px; margin-bottom:10px; line-height:1.45; }
+  .si-bad{ border-color:#d9785a !important; background:rgba(217,120,90,.15) !important; }
+  .si-ok-note{ font-size:11px; color:var(--eur); margin-top:4px; }
+  .stroke-holes{ font-size:10.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5; }
+  .loading{ text-align:center; padding:80px 20px; color:var(--ink-soft); font-size:13px; }
+  .loading .crest{ width:64px; height:64px; margin:0 auto 16px; }
+  .loading .crest svg{ width:38px; height:38px; }
+</style>
+</head>
+<body>
+<!-- ============================================================
+     FIREBASE CONFIG (see README.md, Step 4).
+     Left empty, the app still works, but scores are only saved
+     on the one device that entered them.
+     ============================================================ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+</script>
+
+<div id="app"><div class="loading">Laddar scorekortet…</div></div>
+
+<script>
+(function(){
+  // Optional player photos: name -> image data URI. Players without a photo get their initials.
+  const PLAYER_PHOTOS = {};
+  const CREST = `<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="15.5" stroke-opacity=".45"/><path d="M18 8v18"/><path d="M12 13c2.5-2.5 9.5-2.5 12 0"/><path d="M10.5 17.5c3.5-2 11.5-2 15 0"/><path d="M11 26L25 11" stroke-opacity=".8"/><path d="M25 26L11 11" stroke-opacity=".8"/></svg>`;
+
+  // row = Team HHH (bor hos Magnus i Nebušice), eur = Team HGC (hotellet)
+  let meta = { teamRow:'HHH', teamEur:'HGC', venue:'Casa Serena Golf', date:'22 maj 2027', fourballNine:'front', greensomeNine:'back', singlesNine:'front', siConfirmed:false, teeOff:'2027-05-21T09:00:00+02:00' };
+  let siFront = [1,2,3,4,5,6,7,8,9];
+  let siBack = [1,2,3,4,5,6,7,8,9];
+  let ids = { fourball:[], greensome:[], singles:[] };
+  let nextId = { fourball:1, greensome:1, singles:1 };
+  let defs = { fourball:{}, greensome:{}, singles:{} };
+  let scores = { fourball:{}, greensome:{}, singles:{} };
+  const TYPES = ['fourball','greensome','singles'];
+  let openKey = null;
+  let activeTab = 'start';
+  let ready = false;
+  let db = null;
+  let syncMode = 'local';
+
+  // Mirrors the small slice of the Firestore API this app uses, backed by localStorage.
+  function localDb(){
+    const K='yngsjo27:'; const subs=[];
+    const read=p=>{ try{ const v=localStorage.getItem(K+p); return v?JSON.parse(v):null; }catch(e){ return null; } };
+    const write=(p,d)=>{ localStorage.setItem(K+p, JSON.stringify(d)); notify(); };
+    const del=p=>{ localStorage.removeItem(K+p); notify(); };
+    const keys=pre=>{ const o=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf(K+pre)===0) o.push(k.slice(K.length)); } return o; };
+    function notify(){ subs.forEach(f=>{ try{ f(); }catch(e){} }); }
+    window.addEventListener('storage', notify);
+    const snap=p=>{ const d=read(p); return {id:p.split('/').pop(), exists:!!d, data:()=>d}; };
+    const docRef=p=>({
+      async get(){ return snap(p); },
+      async set(d){ write(p,d); },
+      async delete(){ del(p); },
+      onSnapshot(next){ const f=()=>next(snap(p)); subs.push(f); setTimeout(f,0); return ()=>{}; }
+    });
+    const colRef=p=>{
+      const qs=()=>({docs:keys(p+'/').map(k=>snap(k))});
+      return { doc:docRef, async get(){ return qs(); },
+        onSnapshot(next){ const f=()=>next(qs()); subs.push(f); setTimeout(f,0); return ()=>{}; } };
+    };
+    return { doc:docRef, collection:colRef };
+  }
+  let photos = [];
+  let uploading = 0;
+
+  const HOLES = [1,2,3,4,5,6,7,8,9];
+
+  // Holes are stored by their position in the nine (index 0-8 = holes 1-9 of that nine).
+  // A match starting elsewhere plays them in a rotated order.
+  function playOrder(startHole){
+    const st = Math.min(9, Math.max(1, +startHole || 1));
+    const o = [];
+    for(let k=0;k<9;k++){ o.push((st-1+k) % 9); }
+    return o;
+  }
+  function courseHole(i, nine){ return nine==='back' ? i+10 : i+1; }
+
+  // The squads. Pairings and handicaps are entered in the app once they are drawn.
+  const PLAYERS = {
+    row: [
+      {n:'Johan Falk', role:'Kapten'}, {n:'Magnus Alsterlind', role:'Värd Nebušice'}, {n:'Anders Ahlqvist'}, {n:'Lars Tingvall'},
+      {n:'Patrik Settlin'}, {n:'Magnus Töveberg'}, {n:'Peter Piscator'}, {n:'Andreas Olofsson'}, {n:'Daniel Björke'}, {n:'Torbjörn Eriksson'}
+    ],
+    eur: [
+      {n:'Gustav Falk', role:'Kapten'}, {n:'Erik Almen'}, {n:'Markus Iwar'}, {n:'Carl Rahmström'}, {n:'Indre Singh'}, {n:'Lars Lingman'},
+      {n:'Mattias Blomqvist'}, {n:'Mattias Modigh'}, {n:'Staffan Dahl'}, {n:'Tobias Dahlström'}, {n:'Henrik Sonerud'}
+    ]
+  };
+
+  const PRELOAD_FOURBALL = [];
+  const PRELOAD_GREENSOME = [];
+  const PRELOAD_SINGLES = [];
+
+  const PROGRAM = [
+    {day:'Dag 1 · Fredag 21 maj', place:'Prag & Nebušice', items:[
+      {time:'Förmiddag', title:'Ankomst och incheckning', desc:'Team HHH bor hos Magnus i Nebušice, Team HGC checkar in på hotellet.'},
+      {time:'Eftermiddag', title:'Eftermiddagsaktivitet', desc:'Under planering, mer information kommer.'},
+      {time:'Kväll', title:'Middag hemma hos Magnus', desc:'Požárnická 441, Nebušice. Därefter utgång på stan.'},
+    ]},
+    {day:'Dag 2 · Lördag 22 maj', place:'Casa Serena, par 71', items:[
+      {time:'Tidigt', title:'Transport till Casa Serena', desc:'Gemensam transport från Prag.'},
+      {time:'Pass 1', title:'Fyrboll', desc:'9 hål'},
+      {time:'Pass 2', title:'Greensome', desc:'9 hål'},
+      {time:'Pass 3', title:'Singlar', desc:'9 hål, det avgörande passet'},
+      {time:'Kväll', title:'Prisutdelning och bankett', desc:'Höjning av Yngsjö Open-pokalen, middag i klubbhuset och gemensam återfärd till Prag.'},
+    ]},
+  ];
+
+  function emptyArr(){ return Array(9).fill(null); }
+  // Each hole holds its result: 'row' (HHH won), 'eur' (HGC won), 'tie', or null (not played)
+  function defScores(){ return {holes:emptyArr()}; }
+  function hasHoles(sc){ return sc && Array.isArray(sc.holes) && sc.holes.length===9; }
+
+  function defSingles(p){ return {rowName:p&&p.rowName||'', rowHcp:p&&p.rowHcp!=null?p.rowHcp:null, eurName:p&&p.eurName||'', eurHcp:p&&p.eurHcp!=null?p.eurHcp:null, rowStrokes:p&&p.rowStrokes||0, eurStrokes:p&&p.eurStrokes||0, startHole:1}; }
+  function defFourball(p){ const d = p ? JSON.parse(JSON.stringify(p)) : {row:[{n:'',hcp:null,s:0},{n:'',hcp:null,s:0}], eur:[{n:'',hcp:null,s:0},{n:'',hcp:null,s:0}]}; if(d.startHole==null) d.startHole=1; return d; }
+  function defGreensome(p){ const d = p ? JSON.parse(JSON.stringify(p)) : {row:{n:'',team:null,h9:0}, eur:{n:'',team:null,h9:0}}; if(d.startHole==null) d.startHole=1; return d; }
+  function defFor(type, p){ return type==='singles' ? defSingles(p) : type==='fourball' ? defFourball(p) : defGreensome(p); }
+  function preloadFor(type){ return type==='singles' ? PRELOAD_SINGLES : type==='fourball' ? PRELOAD_FOURBALL : PRELOAD_GREENSOME; }
+  // The pair with the higher 9-hole team handicap receives the difference in strokes
+  function greensomeStrokes(d){
+    const a = +d.row.h9 || 0, b = +d.eur.h9 || 0;
+    return { row: Math.max(0, a-b), eur: Math.max(0, b-a) };
+  }
+
+  function mid(type,id){ return type+'_'+id; }
+
+  function ensureObjects(){
+    TYPES.forEach(type=>{
+      ids[type].forEach(id=>{
+        if(!defs[type][id]) defs[type][id] = defFor(type, preloadFor(type)[id-1]);
+        if(!hasHoles(scores[type][id])) scores[type][id] = defScores();
+      });
+    });
+  }
+
+  function seedDefaults(){
+    TYPES.forEach(type=>{ ids[type] = preloadFor(type).map((_,i)=>i+1); nextId[type] = ids[type].length+1; });
+    ensureObjects();
+  }
+
+  const SEED_VERSION = 1;
+
+  function configBody(){
+    return { seedVersion: SEED_VERSION, meta, siFront, siBack,
+      ids:{fourball:ids.fourball, greensome:ids.greensome, singles:ids.singles}, nextId };
+  }
+  function applyConfig(d){
+    if(!d) return;
+    if(d.meta) meta = Object.assign(meta, d.meta);
+    if(Array.isArray(d.siFront)) siFront = d.siFront;
+    if(Array.isArray(d.siBack)) siBack = d.siBack;
+    if(d.ids){ TYPES.forEach(t=>{ if(Array.isArray(d.ids[t])) ids[t]=d.ids[t]; }); }
+    if(d.nextId) nextId = Object.assign(nextId, d.nextId);
+  }
+  function applyMatchDoc(snap){
+    if(!snap || !snap.exists) return;
+    const d = snap.data(); if(!d || !d.type || !defs[d.type]) return;
+    if(d.def) defs[d.type][d.num] = d.def;
+    if(d.scores) scores[d.type][d.num] = d.scores;
+  }
+
+  async function writeConfig(){
+    if(!db) return;
+    try{ await db.doc('config/main').set(configBody()); }catch(e){ console.error('config write failed', e); }
+  }
+  async function writeMatch(type,id){
+    if(!db) return;
+    try{ await db.doc('matches/'+mid(type,id)).set({ type, num:String(id), def:defs[type][id], scores:scores[type][id] }); }
+    catch(e){ console.error('match write failed', e); }
+  }
+  async function removeMatchDoc(type,id){
+    if(!db) return;
+    try{ await db.doc('matches/'+mid(type,id)).delete(); }catch(e){ console.error('delete failed', e); }
+  }
+
+  function safeRender(){
+    const a = document.activeElement;
+    if(a && a.hasAttribute && (a.hasAttribute('data-def')||a.hasAttribute('data-strokes')||a.hasAttribute('data-meta')||a.hasAttribute('data-si'))) return;
+    render();
+  }
+
+  function subscribe(){
+    if(!db) return;
+    try{
+      db.doc('config/main').onSnapshot(snap=>{
+        if(snap.exists){ applyConfig(snap.data()); ensureObjects(); safeRender(); }
+      }, e=>console.error('config sub', e));
+      db.collection('photos').onSnapshot(snap=>{
+        photos = (snap && snap.docs ? snap.docs : []).map(x=>x.data()).filter(Boolean)
+          .sort((a,b)=>(b.ts||0)-(a.ts||0));
+        safeRender();
+      }, e=>console.error('photos sub', e));
+      db.collection('matches').onSnapshot(snap=>{
+        if(snap && snap.docs) snap.docs.forEach(applyMatchDoc);
+        ensureObjects(); safeRender();
+      }, e=>console.error('matches sub', e));
+    }catch(e){ console.error('subscribe failed', e); }
+  }
+
+  // Re-applies the preloaded line-ups when SEED_VERSION is raised: names, handicaps and
+  // strokes are refreshed, scores and starting holes already entered are kept.
+  function refreshPreloads(){
+    TYPES.forEach(type=>{
+      preloadFor(type).forEach((p,i)=>{
+        const id=i+1, prev=defs[type][id]||{};
+        const fresh=defFor(type,p); fresh.startHole=prev.startHole||1;
+        defs[type][id]=fresh;
+        if(!ids[type].some(x=>String(x)===String(id))) ids[type].push(id);
+        if(!hasHoles(scores[type][id])) scores[type][id]=defScores();
+      });
+      nextId[type]=Math.max(nextId[type]||1, preloadFor(type).length+1);
+    });
+  }
+
+  async function migrate(fromVersion){
+    if(fromVersion < SEED_VERSION){ refreshPreloads(); }
+    await seedToDb();
+  }
+
+  async function seedToDb(){
+    await writeConfig();
+    for(const type of TYPES){
+      for(const id of ids[type]){ await writeMatch(type,id); }
+    }
+  }
+
+  async function loadAll(){
+    seedDefaults();
+    try{
+      if(FIREBASE_CONFIG && FIREBASE_CONFIG.projectId && window.firebase){
+        window.firebase.initializeApp(FIREBASE_CONFIG);
+        db = window.firebase.firestore();
+        syncMode = 'cloud';
+      } else {
+        db = localDb(); syncMode = 'local';
+      }
+    }catch(e){
+      console.error('Firebase init failed, falling back to this device only', e);
+      db = localDb(); syncMode = 'local';
+    }
+    if(db){
+      try{
+        const cfg = await db.doc('config/main').get();
+        if(cfg.exists){
+          const cfgData = cfg.data();
+          applyConfig(cfgData); ensureObjects();
+          const ms = await db.collection('matches').get();
+          if(ms && ms.docs) ms.docs.forEach(applyMatchDoc);
+          ensureObjects();
+          if((cfgData.seedVersion||1) < SEED_VERSION){ await migrate(cfgData.seedVersion||1); }
+        } else {
+          await seedToDb();
+        }
+      }catch(e){ console.error('load failed', e); }
+      subscribe();
+    }
+    ready = true;
+  }
+
+  function strokesPerHole(N, rank){
+    const idx = rank.map((r,i)=>[r,i]).sort((a,b)=> a[0]-b[0] || a[1]-b[1]).map(p=>p[1]);
+    const base = Math.floor(N/9), extra = N % 9;
+    const out = Array(9).fill(base);
+    for(let i=0;i<extra;i++){ out[idx[i]] += 1; }
+    return out;
+  }
+  // 4.5 -> "4½", 0.5 -> "½"
+  function fmtPts(n){ const w = Math.floor(n); return (w||n%1===0 ? String(w) : '') + (n%1 ? '½' : ''); }
+
+  // V = 1 point to the hole winner, D (delat) = ½ point each. Every hole counts, so a
+  // match is final once all 9 holes are marked.
+  function matchStatus(holes){
+    let row=0, eur=0, played=0;
+    holes.forEach(h=>{
+      if(h==='row'){ row+=1; played++; }
+      else if(h==='eur'){ eur+=1; played++; }
+      else if(h==='tie'){ row+=0.5; eur+=0.5; played++; }
+    });
+    const score = `${fmtPts(row)}–${fmtPts(eur)}`;
+    const base = {row, eur, played};
+    if(played===0) return Object.assign(base, {label:'Ej startad', cls:'', text:'Tryck V eller D på varje hål'});
+    const lead = row>eur ? 'row' : eur>row ? 'eur' : '';
+    const leader = lead==='row' ? meta.teamRow : lead==='eur' ? meta.teamEur : '';
+    if(played===9) return Object.assign(base, {label:`${score} KLAR`, cls:'final', winner: lead || 'tie',
+      text: lead ? `${leader} vinner matchen ${score}` : `Delad match ${score}`});
+    return Object.assign(base, {label:`${score} · ${played}`, cls:lead,
+      text: `${lead ? leader+' leder' : 'Lika'} ${score} efter ${played} hål`});
+  }
+  // Overall standings: a finished match is worth 1 point to the winner, whatever the
+  // hole score; a match level on hole points gives ½ each.
+  function points(status){
+    if(!status.winner) return null;
+    if(status.winner==='tie') return {row:0.5, eur:0.5};
+    return status.winner==='row' ? {row:1, eur:0} : {row:0, eur:1};
+  }
+
+  function rankFor(nine){ return nine==='back' ? siBack : siFront; }
+
+  // Each nine must be ranked 1-9 with no repeats for strokes to land correctly
+  function siValid(arr){
+    const sorted = arr.slice().map(Number).sort((a,b)=>a-b);
+    return sorted.length===9 && sorted.every((v,i)=>v===i+1);
+  }
+  function siWarning(){
+    const bad = [];
+    if(!siValid(siFront)) bad.push('första nio');
+    if(!siValid(siBack)) bad.push('andra nio');
+    if(bad.length) return `Hålindex för ${bad.join(' och ')} är inte en hel 1–9-rangordning. Rätta det under ⚙, annars hamnar slagen på fel hål.`;
+    if(!meta.siConfirmed) return `Hålindex är fortfarande platshållaren 1–9. Lägg in Casa Serenas riktiga index under ⚙ så hamnar slagen på rätt hål.`;
+    return '';
+  }
+  // Which holes a given number of strokes falls on, as course hole numbers
+  function strokeHoles(n, nine){
+    const sp = strokesPerHole(n, rankFor(nine));
+    const out = [];
+    sp.forEach((v,i)=>{ if(v>0) out.push(courseHole(i,nine) + (v>1?` (×${v})`:'')); });
+    return out;
+  }
+  function statusOf(type,id){ return matchStatus(scores[type][id].holes); }
+  function nineOf(type){ return meta[type+'Nine']==='back' ? 'back' : 'front'; }
+
+  function countdownParts(){
+    const target = new Date(meta.teeOff || '2027-05-21T09:00:00+02:00').getTime();
+    const diff = target - Date.now();
+    if(isNaN(target)) return null;
+    if(diff <= 0) return {past:true, diff};
+    const sec = Math.floor(diff/1000);
+    return { past:false,
+      d: Math.floor(sec/86400),
+      h: Math.floor(sec%86400/3600),
+      m: Math.floor(sec%3600/60),
+      s: sec%60 };
+  }
+  const pad2 = n => String(n).padStart(2,'0');
+
+  function countdownInner(){
+    const c = countdownParts();
+    if(!c) return '';
+    if(c.past){
+      return Math.abs(c.diff) < 3*86400*1000
+        ? `<div class="cd-live">Mästerskapshelgen pågår</div><div class="cd-mini">Lycka till på banan</div>`
+        : `<div class="cd-live">Yngsjö Open 2027 är avgjort</div>`;
+    }
+    const u = [[c.d,'Dagar'],[c.h,'Timmar'],[c.m,'Minuter'],[c.s,'Sekunder']];
+    return `<div class="cd-label">Nedräkning till avresan</div>
+      <div class="cd-units">${u.map(x=>`<div class="cd-unit"><div class="cd-num">${x[1]==='Dagar'?x[0]:pad2(x[0])}</div><div class="cd-word">${x[1]}</div></div>`).join('')}</div>
+      <div class="cd-mini">Fredag 21 maj 2027 · Prag</div>`;
+  }
+
+  function countdownBarInner(){
+    const c = countdownParts();
+    if(!c) return '';
+    if(c.past){
+      return Math.abs(c.diff) < 3*86400*1000
+        ? `<span class="cd-t">Mästerskapshelgen pågår</span>`
+        : `<span class="cd-t">Yngsjö Open 2027 avgjort</span>`;
+    }
+    return `<span class="cd-t">${c.d}d ${pad2(c.h)}h ${pad2(c.m)}m ${pad2(c.s)}s</span><span class="cd-s">till avresan</span>`;
+  }
+
+  function startClock(){
+    if(startClock._on) return;
+    startClock._on = true;
+    setInterval(()=>{
+      const el = document.getElementById('countdown');
+      if(el) el.innerHTML = countdownInner();
+      const bar = document.getElementById('countdown-bar');
+      if(bar) bar.innerHTML = countdownBarInner();
+    }, 1000);
+  }
+
+  function photoFor(name){
+    if(!name) return null;
+    const key = Object.keys(PLAYER_PHOTOS).find(k=>k.toLowerCase()===String(name).trim().toLowerCase());
+    return key ? PLAYER_PHOTOS[key] : null;
+  }
+  function initials(name){
+    const parts = String(name||'').trim().split(/\s+/).filter(Boolean);
+    if(!parts.length) return '?';
+    return (parts[0][0] + (parts.length>1 ? parts[parts.length-1][0] : '')).toUpperCase();
+  }
+  function avatar(name, side){
+    const src = photoFor(name);
+    return src
+      ? `<img class="av ${side}" src="${src}" alt="${esc(name)}">`
+      : `<div class="av ${side}">${esc(initials(name))}</div>`;
+  }
+  const lastName = (n, fb) => (String(n||'').trim() || fb).split(' ').pop();
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function chip(status){ return `<span class="status-chip ${status.cls}">${esc(status.label)}</span>`; }
+  function holeHeader(order, nine){
+    return `<tr><th style="width:60px"></th>${order.map(i=>`<th>${courseHole(i,nine)}</th>`).join('')}</tr>`;
+  }
+  // One tap-cell per team per hole. Tapping cycles that team: empty -> V -> D -> empty.
+  // A V for one team shows as a faded F on the other; a D shows on both rows.
+  function resultCell(type,id,side,i,val,strokeCount){
+    const mark = strokeCount>0 ? `<span class="dot" title="${strokeCount} slag"></span>` : '';
+    const txt = val===side ? 'V' : val==='tie' ? 'D' : val ? 'F' : '';
+    const cls = val===side ? 'win '+side : val==='tie' ? 'tie' : val ? 'loss' : '';
+    return `<td class="strokehint">${mark}<button class="res-btn ${cls}"
+      data-res-type="${type}" data-res-id="${id}" data-res-side="${side}" data-res-i="${i}">${txt}</button></td>`;
+  }
+  function resultRows(type, id, ord, rowLabel, eurLabel, spRow, spEur){
+    const h = scores[type][id].holes;
+    return `<tr><td class="rowlabel row">${esc(rowLabel)}</td>${ord.map(i=>resultCell(type,id,'row',i,h[i],spRow?spRow[i]:0)).join('')}</tr>
+      <tr><td class="rowlabel eur">${esc(eurLabel)}</td>${ord.map(i=>resultCell(type,id,'eur',i,h[i],spEur?spEur[i]:0)).join('')}</tr>`;
+  }
+  const RESULT_HINT = `<span class="muted-mini">tryck V för hålvinnaren (1 p), tryck igen för D = delat hål (½ p var)</span>`;
+  function startSelect(type, id, d){
+    const nine = nineOf(type);
+    return `<div class="start-row">Startar på <select data-start="${type}:${id}">${HOLES.map(hh=>`<option value="${hh}" ${(+d.startHole||1)===hh?'selected':''}>Hål ${courseHole(hh-1,nine)}</option>`).join('')}</select></div>`;
+  }
+  function cardActions(type,id){
+    return `<div class="row-actions"><button class="link-btn muted" data-remove="${type}:${id}">Ta bort match</button><button class="link-btn" data-clear="${type}:${id}">Rensa hål</button></div>`;
+  }
+
+  function renderFourballCard(id){
+    const d = defs.fourball[id], status = statusOf('fourball',id), nine = nineOf('fourball');
+    const ord = playOrder(d.startHole);
+    const key = `fourball-${id}`, open = openKey===key;
+    const pl = (side,k,ph) => `<div class="name-row"><input class="name-input ${side}" list="dl-${side}" placeholder="${ph}" data-def="fourball:${id}:${side}.${k}.n" value="${esc(d[side][k].n)}" /><input class="hcp-input" inputmode="numeric" placeholder="slag" data-strokes="fourball:${id}:${side}.${k}.s" value="${d[side][k].s}" /></div>`;
+    return `<div class="match-card ${open?'open':''}" data-key="${key}">
+      <div class="match-head">
+        <div class="match-num" data-toggle="${key}">${id}</div>
+        <div class="match-names" data-toggle="${key}">
+          ${pl('row',0,'HHH spelare 1')}${pl('row',1,'HHH spelare 2')}
+          <div class="vs-mini">mot</div>
+          ${pl('eur',0,'HGC spelare 1')}${pl('eur',1,'HGC spelare 2')}
+        </div>
+        <div data-toggle="${key}">${chip(status)}</div>
+        <span class="caret" data-toggle="${key}">▾</span>
+      </div>
+      <div class="match-body">
+        <div class="strokes-note">Siffran efter varje namn är spelarens slag i matchen. Bästa nettoboll per lag vinner hålet.</div>
+        ${startSelect('fourball', id, d)}
+        <div class="start-row">${RESULT_HINT}</div>
+        <table class="grid">${holeHeader(ord, nine)}
+          ${resultRows('fourball', id, ord, meta.teamRow, meta.teamEur)}
+        </table>
+        <div class="stroke-holes">${[d.row[0],d.row[1],d.eur[0],d.eur[1]].filter(p=>p.s>0).map(p=>esc(lastName(p.n,'Spelare'))+': '+strokeHoles(p.s, nine).join(', ')).join('<br>') || 'Inga slag i den här matchen'}</div>
+        <div class="live-status ${status.cls}">${esc(status.text)}</div>
+        ${cardActions('fourball',id)}
+      </div>
+    </div>`;
+  }
+
+  function renderGreensomeCard(id){
+    const d = defs.greensome[id], status = statusOf('greensome',id), nine = nineOf('greensome');
+    const stk = greensomeStrokes(d);
+    const rank = rankFor(nine);
+    const spRow = strokesPerHole(stk.row, rank), spEur = strokesPerHole(stk.eur, rank);
+    const ord = playOrder(d.startHole);
+    const key = `greensome-${id}`, open = openKey===key;
+    return `<div class="match-card ${open?'open':''}" data-key="${key}">
+      <div class="match-head">
+        <div class="match-num" data-toggle="${key}">${id}</div>
+        <div class="match-names" data-toggle="${key}">
+          <div class="name-row"><input class="name-input row" placeholder="HHH-paret, t.ex. Falk / Tingvall" data-def="greensome:${id}:row.n" value="${esc(d.row.n)}" /></div>
+          <div class="vs-mini">mot</div>
+          <div class="name-row"><input class="name-input eur" placeholder="HGC-paret" data-def="greensome:${id}:eur.n" value="${esc(d.eur.n)}" /></div>
+        </div>
+        <div data-toggle="${key}">${chip(status)}</div>
+        <span class="caret" data-toggle="${key}">▾</span>
+      </div>
+      <div class="match-body">
+        <div class="strokes-note">9-håls lag-hcp: ${esc(meta.teamRow)} <input inputmode="numeric" data-strokes="greensome:${id}:row.h9" value="${d.row.h9}"> mot ${esc(meta.teamEur)} <input inputmode="numeric" data-strokes="greensome:${id}:eur.h9" value="${d.eur.h9}"><br><strong>${stk.row>stk.eur? esc(meta.teamRow)+' får '+stk.row+' slag' : stk.eur>stk.row? esc(meta.teamEur)+' får '+stk.eur+' slag' : 'Inga slag, lika'}</strong>${stk.row||stk.eur? ' på de svåraste hålen':''}</div>
+        ${startSelect('greensome', id, d)}
+        <div class="start-row">${RESULT_HINT}</div>
+        <table class="grid">${holeHeader(ord, nine)}
+          ${resultRows('greensome', id, ord, meta.teamRow, meta.teamEur, spRow, spEur)}
+        </table>
+        <div class="stroke-holes">${stk.row>0? esc(meta.teamRow)+' får slag på hål '+strokeHoles(stk.row, nine).join(', ') : stk.eur>0? esc(meta.teamEur)+' får slag på hål '+strokeHoles(stk.eur, nine).join(', ') : 'Inga slag i den här matchen'}</div>
+        <div class="live-status ${status.cls}">${esc(status.text)}</div>
+        ${cardActions('greensome',id)}
+      </div>
+    </div>`;
+  }
+
+  function renderSinglesCard(id){
+    const d = defs.singles[id], status = statusOf('singles',id), nine = nineOf('singles');
+    const rank = rankFor(nine);
+    const spRow = strokesPerHole(d.rowStrokes, rank), spEur = strokesPerHole(d.eurStrokes, rank);
+    const ord = playOrder(d.startHole);
+    const key = `singles-${id}`, open = openKey===key;
+    const rowLn = lastName(d.rowName, meta.teamRow), eurLn = lastName(d.eurName, meta.teamEur);
+    const holesTxt = [d.rowStrokes>0 ? esc(rowLn)+' får slag på hål '+strokeHoles(d.rowStrokes, nine).join(', ') : '',
+                      d.eurStrokes>0 ? esc(eurLn)+' får slag på hål '+strokeHoles(d.eurStrokes, nine).join(', ') : ''].filter(Boolean).join('<br>');
+    return `<div class="match-card ${open?'open':''}" data-key="${key}">
+      <div class="match-head">
+        <div class="match-num" data-toggle="${key}">${id}</div>
+        <div class="match-names" data-toggle="${key}">
+          <div class="name-row"><input class="name-input row" list="dl-row" placeholder="HHH-spelare" data-def="singles:${id}:rowName" value="${esc(d.rowName)}" /><input class="hcp-input" inputmode="decimal" placeholder="hcp" data-def="singles:${id}:rowHcp" value="${d.rowHcp==null?'':d.rowHcp}" /></div>
+          <div class="vs-mini">mot</div>
+          <div class="name-row"><input class="name-input eur" list="dl-eur" placeholder="HGC-spelare" data-def="singles:${id}:eurName" value="${esc(d.eurName)}" /><input class="hcp-input" inputmode="decimal" placeholder="hcp" data-def="singles:${id}:eurHcp" value="${d.eurHcp==null?'':d.eurHcp}" /></div>
+        </div>
+        <div data-toggle="${key}">${chip(status)}</div>
+        <span class="caret" data-toggle="${key}">▾</span>
+      </div>
+      <div class="match-body">
+        <div class="strokes-note">Slag: ${esc(rowLn)} <input inputmode="numeric" data-strokes="singles:${id}:rowStrokes" value="${d.rowStrokes}"> · ${esc(eurLn)} <input inputmode="numeric" data-strokes="singles:${id}:eurStrokes" value="${d.eurStrokes}"></div>
+        ${startSelect('singles', id, d)}
+        <div class="start-row">${RESULT_HINT}</div>
+        <table class="grid">${holeHeader(ord, nine)}
+          ${resultRows('singles', id, ord, rowLn, eurLn, spRow, spEur)}
+        </table>
+        <div class="stroke-holes">${holesTxt || 'Inga slag i den här matchen'}</div>
+        <div class="live-status ${status.cls}">${esc(status.text)}</div>
+        ${cardActions('singles',id)}
+      </div>
+    </div>`;
+  }
+
+  const FORMATS = {
+    fourball:  {n:1, name:'Fyrboll',   card:renderFourballCard,  add:'+ Lägg till fyrbollsmatch', empty:'Inga fyrbollsmatcher ännu. Lägg till dem när paren är lottade.',
+                label:d=>`${lastName(d.row[0].n,'?')} / ${lastName(d.row[1].n,'?')} mot ${lastName(d.eur[0].n,'?')} / ${lastName(d.eur[1].n,'?')}`},
+    greensome: {n:2, name:'Greensome', card:renderGreensomeCard, add:'+ Lägg till greensomematch', empty:'Inga greensomematcher ännu. Lägg till dem när paren är lottade.',
+                label:d=>`${d.row.n||'?'} mot ${d.eur.n||'?'}`},
+    singles:   {n:3, name:'Singlar',   card:renderSinglesCard,   add:'+ Lägg till singelmatch',   empty:'Inga singelmatcher ännu. Lägg till dem när lottningen är klar.',
+                label:d=>`${d.rowName||'?'} mot ${d.eurName||'?'}`},
+  };
+
+  // One point available per match
+  function computeAllPoints(){
+    let row=0, eur=0, decidedCount=0, total=0;
+    const lines = {fourball:[], greensome:[], singles:[]};
+    TYPES.forEach(type=>{
+      ids[type].forEach(id=>{
+        const st = statusOf(type,id), pts = points(st); total++;
+        if(pts){ row+=pts.row; eur+=pts.eur; decidedCount++; }
+        lines[type].push({label:FORMATS[type].label(defs[type][id]), status:st, pts});
+      });
+    });
+    return {row, eur, decidedCount, total, lines};
+  }
+
+  function renderLeaderboard(){
+    const r = computeAllPoints();
+    const denom = Math.max(r.total,1);
+    const rowPct = r.row/denom*100, eurPct = r.eur/denom*100, restPct = Math.max(0,100-rowPct-eurPct);
+    const toWin = r.total/2 + 0.5;
+    const winner = r.total && r.row>=toWin ? meta.teamRow : r.total && r.eur>=toWin ? meta.teamEur : '';
+    // Hole score while playing; once finished, the hole score plus the match point (1–0, 0–1, ½–½)
+    function fmtLine(l){
+      const st = l.status;
+      const cls = l.pts ? (l.pts.row>l.pts.eur?'row':l.pts.eur>l.pts.row?'eur':'') : (st.cls==='row'||st.cls==='eur'?st.cls:'');
+      const holes = st.played ? `${fmtPts(st.row)}–${fmtPts(st.eur)}` : '—';
+      const right = l.pts
+        ? `<span class="muted-mini">${holes}</span> ${l.pts.row===l.pts.eur ? '½–½' : l.pts.row>l.pts.eur ? '1–0' : '0–1'}`
+        : st.played ? `${holes} <span class="muted-mini">(${st.played})</span>` : '—';
+      return `<div class="lb-line"><span>${esc(l.label)}</span><span class="pt ${cls}">${right}</span></div>`;
+    }
+    const block = type => {
+      const f = FORMATS[type];
+      const body = r.lines[type].length ? r.lines[type].map(fmtLine).join('') : `<div class="empty-note">Inga matcher lottade ännu</div>`;
+      return `<div class="lb-format"><h3>Pass ${f.n} · ${f.name}</h3>${body}</div>`;
+    };
+    return `<div class="panel">
+      <div class="section-title">Ställningen</div>
+      <div class="lb-total">
+        <div class="lb-box row"><div class="pts tnum">${fmtPts(r.row)}</div><div class="lbl">Team ${esc(meta.teamRow)}</div></div>
+        <div class="lb-mid">av<br>${r.total}</div>
+        <div class="lb-box eur"><div class="pts tnum">${fmtPts(r.eur)}</div><div class="lbl">Team ${esc(meta.teamEur)}</div></div>
+      </div>
+      <div class="bar"><div class="fill-row" style="width:${rowPct}%"></div><div style="width:${restPct}%"></div><div class="fill-eur" style="width:${eurPct}%"></div></div>
+      ${winner ? `<div class="win-note">Team ${esc(winner)} har vunnit pokalen!</div>` : ''}
+      <div class="empty-note" style="margin-bottom:14px;">${r.decidedCount} av ${r.total} matcher klara${r.total?` · ${fmtPts(toWin)} poäng vinner pokalen`:''}<br>1 poäng per vunnen match, ½ var vid delad match</div>
+      ${TYPES.map(block).join('')}
+    </div>`;
+  }
+
+  // Opening tab. Drop a Trophy.jpeg next to index.html and it shows above the title.
+  function renderStart(){
+    return `<div class="panel">
+      <img class="trophy-img" src="Trophy.jpeg" alt="Yngsjö Open-pokalen" onerror="this.remove()">
+      <div class="hero">
+        <span class="pill"><i></i>21–23 maj 2027 · Prag</span>
+        <h2>Yngsjö Open<span>2027</span></h2>
+        <p>${esc(meta.teamRow)} mot ${esc(meta.teamEur)} – mästerskapshelgen på Casa Serena</p>
+        <div class="hero-actions">
+          <button data-goto="info">Se lagen</button>
+          <button class="primary" data-goto="leaderboard">Följ ställningen</button>
+        </div>
+      </div>
+      <div class="countdown" id="countdown">${countdownInner()}</div>
+    </div>`;
+  }
+
+  function renderInfo(){
+    const team = (side, name) => `<div>
+        <h3><i style="background:var(--${side})"></i>${esc(name)}</h3>
+        <div class="count">${PLAYERS[side].length} spelare</div>
+        <ol>${PLAYERS[side].map(p=>`<li>${avatar(p.n, side==='row'?'a':'b')}<div>${esc(p.n)}${p.role?`<small>${esc(p.role)}</small>`:''}</div></li>`).join('')}</ol>
+      </div>`;
+    return `<div class="panel">
+      <div class="section-title">Lagen · ${PLAYERS.row.length + PLAYERS.eur.length} spelare</div>
+      <div class="setup-block roster">${team('row', 'Team '+meta.teamRow)}${team('eur', 'Team '+meta.teamEur)}</div>
+      <div class="section-title">Programmet</div>
+      ${PROGRAM.map((day,k)=>`<div class="setup-block">
+        <span class="day-tag ${k?'alt':''}">${esc(day.day)}</span>
+        <div class="muted-mini" style="margin-bottom:2px">${esc(day.place)}</div>
+        ${day.items.map(s=>`<div class="schedule-item"><div class="time">${esc(s.time)}</div><div class="desc"><strong>${esc(s.title)}</strong>${s.desc?`<span>${esc(s.desc)}</span>`:''}</div></div>`).join('')}
+      </div>`).join('')}
+      <div class="section-title">Banan</div>
+      <div class="setup-block">
+        <h3>${esc(meta.venue)}</h3>
+        <div style="font-size:12px;color:var(--ink-soft)">${esc(meta.date)} · par 71 · tre pass om 9 hål</div>
+      </div>
+    </div>`;
+  }
+
+  function renderSetup(){
+    const nineSel = (type, label) => `<div class="field-row"><label>${label}</label><select data-meta="${type}Nine"><option value="front" ${nineOf(type)==='front'?'selected':''}>Första nio (1–9)</option><option value="back" ${nineOf(type)==='back'?'selected':''}>Andra nio (10–18)</option></select></div>`;
+    return `<div class="setup-panel">
+      <div class="setup-block">
+        <h3>Tävlingen</h3>
+        <div class="field-row"><label>Lag A</label><input data-meta="teamRow" value="${esc(meta.teamRow)}"></div>
+        <div class="field-row"><label>Lag B</label><input data-meta="teamEur" value="${esc(meta.teamEur)}"></div>
+        <div class="field-row"><label>Bana</label><input data-meta="venue" value="${esc(meta.venue)}"></div>
+        <div class="field-row"><label>Speldag</label><input data-meta="date" value="${esc(meta.date)}"></div>
+      </div>
+      <div class="setup-block">
+        <h3>Vilka nio hål per pass</h3>
+        ${nineSel('fourball','Fyrboll')}${nineSel('greensome','Greensome')}${nineSel('singles','Singlar')}
+      </div>
+      <div class="setup-block">
+        <h3>Hålindex, första nio</h3>
+        <p>Rangordna de nio hålen <strong>sinsemellan</strong>, 1 till 9, där 1 är svårast. Om scorekortet visar index 1–18: lägsta index bland hålen blir 1 här, näst lägsta 2, och så vidare.</p>
+        <div class="si-grid">${HOLES.map((h,i)=>`<div class="si-cell"><label>H${h}</label><input inputmode="numeric" class="${siValid(siFront)?'':'si-bad'}" data-si="front:${i}" value="${siFront[i]}" /></div>`).join('')}</div>
+        <div class="${siValid(siFront)?'si-ok-note':'warn-banner'}">${siValid(siFront)?'Giltig 1–9-rangordning':'Varje siffra 1–9 ska användas exakt en gång'}</div>
+      </div>
+      <div class="setup-block">
+        <h3>Hålindex, andra nio</h3>
+        <p>Samma sak för hål 10–18, rangordnade 1–9 sinsemellan.</p>
+        <div class="si-grid">${HOLES.map((h,i)=>`<div class="si-cell"><label>H${h+9}</label><input inputmode="numeric" class="${siValid(siBack)?'':'si-bad'}" data-si="back:${i}" value="${siBack[i]}" /></div>`).join('')}</div>
+        <div class="${siValid(siBack)?'si-ok-note':'warn-banner'}">${siValid(siBack)?'Giltig 1–9-rangordning':'Varje siffra 1–9 ska användas exakt en gång'}</div>
+      </div>
+      ${meta.siConfirmed?'':'<div class="warn-banner">När du sparar markeras hålindex som bekräftat. Kontrollera mot Casa Serenas scorekort först.</div>'}
+      <button class="primary-btn" id="save-setup">Spara inställningar</button>
+      <button class="ghost-btn" id="close-setup">Tillbaka till scoringen</button>
+    </div>`;
+  }
+
+  function renderFormatTab(type){
+    const f = FORMATS[type];
+    const warn = [syncMode==='local' ? `Resultaten sparas bara på den här enheten. Koppla in Firebase så att alla ser samma scorekort (se README.md).` : '', siWarning()]
+      .filter(Boolean).map(w=>`<div class="warn-banner">${w}</div>`).join('');
+    return `<div class="panel">${warn}
+      <div class="section-title">Pass ${f.n} · ${f.name} <span class="nine-pill">${nineOf(type)==='back'?'hål 10–18':'hål 1–9'}</span></div>
+      ${ids[type].length ? ids[type].map(f.card).join('') : `<div class="empty-note">${f.empty}</div>`}
+      <button class="add-match-btn" data-add="${type}">${f.add}</button>
+    </div>`;
+  }
+
+  const TABS = [['start','Start'],['info','Lagen'],['fourball','Fyrboll'],['greensome','Greensome'],['singles','Singlar'],['leaderboard','Ställning'],['photos','Foton']];
+
+  function render(){
+    const app = document.getElementById('app');
+    if(!ready){ app.innerHTML = `<div class="loading"><div class="crest">${CREST}</div><div>Laddar scorekortet…</div></div>`; return; }
+    let body = '';
+    if(activeTab==='setup') body = renderSetup();
+    else if(activeTab==='leaderboard') body = renderLeaderboard();
+    else if(activeTab==='start') body = renderStart();
+    else if(activeTab==='info') body = renderInfo();
+    else if(activeTab==='photos') body = renderPhotos();
+    else if(FORMATS[activeTab]) body = renderFormatTab(activeTab);
+
+    app.innerHTML = `
+      <header class="top">
+        <div class="crest-row">
+          <div class="head-left">
+            <div class="crest">${CREST}</div>
+            <div>
+              <h1 class="display">Yngsjö Open</h1>
+              <div class="sub">Prag 2027 · ${esc(meta.teamRow)} mot ${esc(meta.teamEur)}</div>
+            </div>
+          </div>
+          <button class="gear" id="gear-btn" aria-label="Inställningar">${activeTab==='setup'?'✕':'⚙'}</button>
+        </div>
+      </header>
+      ${activeTab!=='setup' ? `<nav class="tabs">${TABS.map(([k,l])=>`<button data-tab="${k}" class="${activeTab===k?'active':''}">${l}</button>`).join('')}</nav>` : ''}
+      <div class="cd-bar" id="countdown-bar">${countdownBarInner()}</div>
+      <datalist id="dl-row">${PLAYERS.row.map(p=>`<option value="${esc(p.n)}">`).join('')}</datalist>
+      <datalist id="dl-eur">${PLAYERS.eur.map(p=>`<option value="${esc(p.n)}">`).join('')}</datalist>
+      ${body}
+    `;
+    attachHandlers();
+    startClock();
+  }
+
+  function setByPath(obj, path, val){
+    const parts = path.split('.');
+    let o = obj;
+    for(let i=0;i<parts.length-1;i++){ o = o[isNaN(parts[i])?parts[i]:+parts[i]]; }
+    o[isNaN(parts[parts.length-1])?parts[parts.length-1]:+parts[parts.length-1]] = val;
+  }
+  // "type:id:path" -> [type, id, path]
+  function splitKey(s){ const a = s.indexOf(':'), b = s.indexOf(':', a+1); return [s.slice(0,a), s.slice(a+1,b), s.slice(b+1)]; }
+
+  function attachHandlers(){
+    const gearBtn = document.getElementById('gear-btn');
+    if(gearBtn) gearBtn.addEventListener('click', ()=>{ activeTab = activeTab==='setup' ? 'fourball' : 'setup'; render(); });
+    document.querySelectorAll('nav.tabs button, [data-goto]').forEach(b=> b.addEventListener('click', ()=>{ activeTab = b.dataset.tab || b.dataset.goto; openKey=null; render(); window.scrollTo(0,0); }));
+    document.querySelectorAll('[data-toggle]').forEach(el=> el.addEventListener('click', (e)=>{ if(e.target.tagName==='INPUT') return; const k = el.dataset.toggle; openKey = openKey===k ? null : k; render(); }));
+
+    document.querySelectorAll('.res-btn').forEach(b=> b.addEventListener('click', onResultTap));
+    document.querySelectorAll('[data-def]').forEach(inp=> inp.addEventListener('change', onDefChange));
+    document.querySelectorAll('[data-strokes]').forEach(inp=> inp.addEventListener('change', onStrokesChange));
+    document.querySelectorAll('[data-meta]').forEach(inp=> inp.addEventListener('change', onMetaChange));
+    document.querySelectorAll('[data-start]').forEach(sel=> sel.addEventListener('change', onStartChange));
+    const photoInput = document.getElementById('photo-input');
+    if(photoInput) photoInput.addEventListener('change', e=>{ handleFiles(Array.from(e.target.files||[])); });
+    document.querySelectorAll('[data-delphoto]').forEach(b=> b.addEventListener('click', ()=> deletePhoto(b.dataset.delphoto)));
+    document.querySelectorAll('[data-si]').forEach(inp=> inp.addEventListener('input', (e)=>{ e.target.value = e.target.value.replace(/[^0-9]/g,''); }));
+
+    document.querySelectorAll('[data-clear]').forEach(btn=> btn.addEventListener('click', async ()=>{
+      const [type,id] = btn.dataset.clear.split(':');
+      if(!confirm('Rensa alla hålresultat för den här matchen?')) return;
+      scores[type][id] = defScores();
+      await writeMatch(type,id); render();
+    }));
+    document.querySelectorAll('[data-remove]').forEach(btn=> btn.addEventListener('click', async ()=>{
+      const [type,id] = btn.dataset.remove.split(':');
+      if(!confirm('Ta bort hela matchen?')) return;
+      ids[type] = ids[type].filter(x=>String(x)!==String(id));
+      await writeConfig(); await removeMatchDoc(type,id); openKey=null; render();
+    }));
+    document.querySelectorAll('[data-add]').forEach(btn=> btn.addEventListener('click', async ()=>{
+      const type = btn.dataset.add;
+      const id = nextId[type]++;
+      defs[type][id] = defFor(type);
+      scores[type][id] = defScores();
+      ids[type].push(id);
+      await writeMatch(type,id); await writeConfig();
+      openKey = `${type}-${id}`;
+      render();
+    }));
+
+    const saveSetup = document.getElementById('save-setup');
+    if(saveSetup) saveSetup.addEventListener('click', async ()=>{
+      document.querySelectorAll('[data-si]').forEach(inp=>{
+        const [which,i] = inp.dataset.si.split(':'); const v = +inp.value;
+        if(v>0){ if(which==='front') siFront[+i]=v; else siBack[+i]=v; }
+      });
+      meta.siConfirmed = siValid(siFront) && siValid(siBack);
+      await writeConfig();
+      activeTab='fourball'; render();
+    });
+    const closeSetup = document.getElementById('close-setup');
+    if(closeSetup) closeSetup.addEventListener('click', ()=>{ activeTab='fourball'; render(); });
+  }
+
+  // Tapping a team's cell: empty/F -> V for that team -> D (delat) -> empty
+  async function onResultTap(e){
+    const el = e.currentTarget;
+    const type = el.dataset.resType, id = el.dataset.resId, side = el.dataset.resSide, i = +el.dataset.resI;
+    const holes = scores[type][id].holes, cur = holes[i];
+    holes[i] = cur===side ? 'tie' : cur==='tie' ? null : side;
+    render();
+    await writeMatch(type,id);
+  }
+  async function onDefChange(e){
+    const el = e.target;
+    const [type,id,path] = splitKey(el.dataset.def);
+    let val = el.value.trim();
+    if(path.endsWith('Hcp')) val = val==='' ? null : +val.replace(',','.');
+    setByPath(defs[type][id], path, val);
+    await writeMatch(type,id);
+  }
+  async function onStrokesChange(e){
+    const el = e.target;
+    const [type,id,path] = splitKey(el.dataset.strokes);
+    const val = Math.max(0, Math.min(20, +el.value || 0));
+    setByPath(defs[type][id], path, val);
+    await writeMatch(type,id);
+    render();
+  }
+  // Photos are shrunk in the browser, then stored alongside the scores.
+  function downscale(file, maxPx, quality){
+    return new Promise((resolve, reject)=>{
+      const fr = new FileReader();
+      fr.onerror = ()=>reject(new Error('Could not read that file'));
+      fr.onload = ()=>{
+        const img = new Image();
+        img.onerror = ()=>reject(new Error('That file is not an image'));
+        img.onload = ()=>{
+          let w = img.width, h = img.height;
+          const scale = Math.min(1, maxPx / Math.max(w,h));
+          w = Math.max(1, Math.round(w*scale)); h = Math.max(1, Math.round(h*scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  async function handleFiles(files){
+    if(!db || !files || !files.length) return;
+    uploading = files.length; render();
+    for(const f of files){
+      try{
+        const url = await downscale(f, 1100, 0.6);
+        if(url.length > 900000) throw new Error('Image too large after resizing');
+        const id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+        const rec = { id, url, name:f.name||'', ts:Date.now() };
+        await db.doc('photos/'+id).set(rec);
+        photos = [rec].concat(photos.filter(p=>p.id!==id));
+      }catch(err){
+        console.error('photo failed', err);
+        const quota = err && /quota|exceeded/i.test(err.name+' '+err.message);
+        alert(quota
+          ? 'Enhetens lagring för foton är full. Koppla in Firebase (se README) så sparas de ordentligt.'
+          : 'Kunde inte lägga till ' + (f.name||'fotot') + '.');
+      }
+      uploading = Math.max(0, uploading-1); render();
+    }
+    uploading = 0; render();
+  }
+
+  async function deletePhoto(pid){
+    if(!confirm('Ta bort fotot?')) return;
+    try{
+      if(db) await db.doc('photos/'+pid).delete();
+      photos = photos.filter(p=>p.id!==pid);
+    }catch(e){ console.error('delete photo failed', e); }
+    render();
+  }
+
+  function renderPhotos(){
+    const tiles = photos.length ? `<div class="photo-grid">${photos.map(p=>`
+        <div class="photo-tile">
+          <img src="${esc(p.url)}" alt="${esc(p.name||'Foto')}" loading="lazy">
+          <button class="photo-del" data-delphoto="${esc(p.id)}">Ta bort</button>
+          <div class="photo-cap">${esc(new Date(p.ts||Date.now()).toLocaleString('sv-SE'))}</div>
+        </div>`).join('')}</div>`
+      : `<div class="empty-note">Inga foton ännu. Lägg upp minnen från Yngsjö och helgen i Prag.</div>`;
+    return `<div class="panel">
+      <div class="section-title">Foton & minnen</div>
+      ${syncMode==='local' ? `<div class="warn-banner">Firebase är inte inkopplat, så fotona stannar på den här enheten. Se README.md.</div>` : ''}
+      <div class="upload-box">
+        <label for="photo-input">${uploading? 'Laddar upp…' : 'Lägg till foton'}</label>
+        <input id="photo-input" type="file" accept="image/*" multiple>
+        <div class="upload-note">${syncMode==='cloud' ? 'Delas med alla som använder appen' : 'Sparas bara på den här enheten'}</div>
+      </div>
+      ${tiles}
+    </div>`;
+  }
+
+  async function onStartChange(e){
+    const [type,id] = e.target.dataset.start.split(':');
+    defs[type][id].startHole = Math.min(9, Math.max(1, +e.target.value || 1));
+    await writeMatch(type,id);
+    render();
+  }
+  async function onMetaChange(e){
+    meta[e.target.dataset.meta] = e.target.value;
+  }
+
+  loadAll().then(render).catch(e=>{ console.error(e); ready=true; render(); });
+})();
+</script>
+</body>
+</html>
