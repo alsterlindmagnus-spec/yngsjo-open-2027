@@ -16,7 +16,7 @@ Everything is in one file, `index.html`. There is no build step, no framework an
 - **Players:** the 21 players are listed in `PLAYERS` in `index.html`, and the name fields suggest them as you type. Matches are added in the app with "+ Lägg till …" once the draw is made.
 - **Team photos:** on the Lagen tab, tap "Ladda upp lagbild" on each team's card. Once Firebase is connected, the photo is shared with everyone.
 - **All-time tally:** the Start and Ställning tabs show trophies won over the years (HGC 2, HHH 0). This year's winner is added automatically once decided. The earlier titles are set in `PAST_TITLES` in `index.html`.
-- **Photo albums:** the Foton tab has two albums, one per event ("Prag 2027" and "Tidigare år" by default; rename them under ⚙). Photos are added to the open album and can be moved with "Flytta till …".
+- **Photo albums:** the Foton tab has three albums, one per event: Prag 2027, Hudiksvall 2026 and Yngsjö 2025 (set in `ALBUMS` in `index.html`). Photos are added to the open album and can be moved with the "Flytta…" dropdown.
 - **Trophy photo:** put a file called `Trophy.jpeg` next to `index.html` and it appears on the Start tab.
 
 ---
