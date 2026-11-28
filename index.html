@@ -324,13 +324,21 @@
 
   // The squads. Pairings and handicaps are entered in the app once they are drawn.
   const PLAYERS = {
+    // hcp = handicap index (null = not known yet), gid = golf-ID / club membership number
     row: [
-      {n:'Johan Falk'}, {n:'Magnus Alsterlind'}, {n:'Anders Ahlqvist'}, {n:'Lars Tingvall'},
-      {n:'Patrik Settlin'}, {n:'Magnus Töveberg'}, {n:'Peter Piscator'}, {n:'Andreas Olofsson'}, {n:'Daniel Björke'}, {n:'Torbjörn Eriksson'}
+      {n:'Johan Falk', hcp:null, gid:'710815-050'}, {n:'Magnus Alsterlind', hcp:9.1, gid:'Prag GK 12502525'},
+      {n:'Anders Ahlqvist', hcp:null, gid:'710209-053'}, {n:'Lars Tingvall', hcp:null, gid:'701008-012'},
+      {n:'Patrik Settlin', hcp:null, gid:'700901-027'}, {n:'Magnus T\u00f6veberg', hcp:null, gid:'701110-015'},
+      {n:'Peter Piscator', hcp:null, gid:'710308-020'}, {n:'Andreas Olofsson', hcp:null, gid:'700819-035'},
+      {n:'Torbj\u00f6rn Eriksson', hcp:null, gid:'700907-026'}
     ],
     eur: [
-      {n:'Gustav Falk'}, {n:'Henrik Sonerud'}, {n:'Erik Almen'}, {n:'Markus Iwar'}, {n:'Carl Rahmström'}, {n:'Indre Singh'}, {n:'Lars Lingman'},
-      {n:'Mattias Blomqvist'}, {n:'Mattias Modigh'}, {n:'Staffan Dahl'}, {n:'Tobias Dahlström'}
+      {n:'Gustav Falk', hcp:16.3, gid:'760304-037'}, {n:'Henrik Sonerud', hcp:4.2, gid:'760319-032'},
+      {n:'Erik Alm\u00e9n', hcp:16.0, gid:'741119-009'}, {n:'Markus Iwar', hcp:5.0, gid:'761225-021'},
+      {n:'Carl Rahmstr\u00f6m', hcp:11.2, gid:'750324-024'}, {n:'Lars Lingman', hcp:16.7, gid:'720203-032'},
+      {n:'Mattias Blomquist', hcp:9.6, gid:'741102-011'}, {n:'Mattias Modigh', hcp:17.5, gid:'731029-022'},
+      {n:'Staffan Dahl', hcp:15.9, gid:'740315-039'}, {n:'Tobias Dahlstr\u00f6m', hcp:20.4, gid:'740501-024'},
+      {n:'Andreas Gustavsson', hcp:12.3, gid:null}
     ]
   };
 
@@ -651,6 +659,8 @@
       ? `<img class="av ${side}" src="${src}" alt="${esc(name)}">`
       : `<div class="av ${side}">${esc(initials(name))}</div>`;
   }
+  // 9.1 -> "9,1", 16 -> "16,0"
+  const fmtHcp = h => Number(h).toFixed(1).replace('.', ',');
   const lastName = (n, fb) => (String(n||'').trim() || fb).split(' ').pop();
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -893,7 +903,10 @@
           </div>
           <div class="team-title"><h3>${esc(name)}</h3><span>${PLAYERS[side].length} spelare</span></div>
         </div>
-        <ol class="team-list">${PLAYERS[side].map(p=>`<li>${avatar(p.n, side==='row'?'a':'b')}<div>${esc(p.n)}${p.role?`<small>${esc(p.role)}</small>`:''}</div></li>`).join('')}</ol>
+        <ol class="team-list">${PLAYERS[side].map(p=>{
+          const info = [p.hcp!=null ? 'HCP '+fmtHcp(p.hcp) : 'HCP –', p.gid].filter(Boolean).join(' · ');
+          return `<li>${avatar(p.n, side==='row'?'a':'b')}<div>${esc(p.n)}<small>${esc(info)}</small></div></li>`;
+        }).join('')}</ol>
       </div>`;
     };
     return `<div class="panel">
