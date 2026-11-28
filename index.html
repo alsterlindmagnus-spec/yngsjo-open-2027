@@ -349,8 +349,8 @@
       {time:'Eftermiddag', title:'Eftermiddagsaktivitet', desc:'Under planering, mer information kommer.'},
       {time:'Kväll', title:'Middag hemma hos Magnus', desc:'Požárnická 441, Nebušice. Därefter utgång på stan.'},
     ]},
-    {day:'Dag 2 · Lördag 22 maj', place:'Casa Serena, par 71', items:[
-      {time:'Tidigt', title:'Transport till Casa Serena', desc:'Gemensam transport från Prag.'},
+    {day:'Dag 2 · Lördag 22 maj', place:'Golfbana: banvalet pågår, inte bokad ännu', items:[
+      {time:'Tidigt', title:'Transport till banan', desc:'Gemensam transport från Prag.'},
       {time:'Pass 1', title:'Fyrboll', desc:'9 hål'},
       {time:'Pass 2', title:'Greensome', desc:'9 hål'},
       {time:'Pass 3', title:'Singlar', desc:'9 hål, det avgörande passet'},
@@ -867,7 +867,7 @@
       <div class="hero">
         <span class="pill"><i></i>21–23 maj 2027 · Prag</span>
         <h2>Yngsjö Open<span>2027</span></h2>
-        <p>${esc(meta.teamRow)} mot ${esc(meta.teamEur)} – mästerskapshelgen på Casa Serena</p>
+        <p>${esc(meta.teamRow)} mot ${esc(meta.teamEur)} – mästerskapshelgen i Prag</p>
         <div class="hero-actions">
           <button data-goto="info">Se lagen</button>
           <button class="primary" data-goto="leaderboard">Följ ställningen</button>
@@ -913,8 +913,9 @@
       </div>`).join('')}
       <div class="section-title">Banan</div>
       <div class="setup-block">
+        <div class="warn-banner"><strong>Banvalet pågår.</strong> Banan är inte bokad ännu. Casa Serena är ett av alternativen.</div>
         <h3>${esc(meta.venue)}</h3>
-        <div style="font-size:12px;color:var(--ink-soft)">${esc(meta.date)} · par 71 · tre pass om 9 hål</div>
+        <div style="font-size:12px;color:var(--ink-soft)">Preliminärt · ${esc(meta.date)} · par 71 · tre pass om 9 hål</div>
         <a class="ext-link" href="${COURSE_URL}" target="_blank" rel="noopener">Casa Serena Golf – banan och klubben ↗</a>
       </div>
     </div>`;
