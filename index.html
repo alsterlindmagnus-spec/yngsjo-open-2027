@@ -206,6 +206,12 @@
   .photo-tile img{ width:100%; height:150px; object-fit:cover; display:block; }
   .photo-cap{ font-size:10.5px; padding:5px 7px; color:var(--ink-soft); }
   .photo-del{ position:absolute; top:5px; right:5px; background:rgba(7,20,14,.75); color:#fff; border:none; border-radius:8px; font-size:11px; padding:3px 8px; }
+  .album-tabs{ display:flex; gap:6px; margin-bottom:12px; }
+  .album-tabs button{ flex:1; min-width:0; padding:10px 8px; border-radius:12px; font-size:12.5px; font-weight:600; border:1px solid var(--line-strong); background:var(--card); color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .album-tabs button span{ font-size:10.5px; opacity:.75; margin-left:3px; }
+  .album-tabs button[aria-pressed="true"]{ background:var(--brass); border-color:var(--brass); color:var(--bg-deep); }
+  .photo-cap{ display:flex; justify-content:space-between; align-items:center; gap:4px; }
+  .photo-move{ background:none; border:none; padding:0; font-size:10px; color:var(--brass-hi); text-decoration:underline; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
   .upload-box{ border:1.5px dashed var(--line-strong); border-radius:14px; padding:18px 12px; text-align:center; margin-bottom:14px; background:var(--card); }
   .upload-box label{ display:inline-block; background:var(--brass); color:var(--bg-deep); border-radius:12px; padding:11px 20px; font-size:13px; font-weight:700; }
   .upload-box input[type=file]{ display:none; }
@@ -250,7 +256,7 @@
   const CREST = `<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="15.5" stroke-opacity=".45"/><path d="M18 8v18"/><path d="M12 13c2.5-2.5 9.5-2.5 12 0"/><path d="M10.5 17.5c3.5-2 11.5-2 15 0"/><path d="M11 26L25 11" stroke-opacity=".8"/><path d="M25 26L11 11" stroke-opacity=".8"/></svg>`;
 
   // row = Team HHH (bor hos Magnus i Nebušice), eur = Team HGC (hotellet)
-  let meta = { teamRow:'HHH', teamEur:'HGC', venue:'Casa Serena Golf', date:'22 maj 2027', fourballNine:'front', greensomeNine:'back', singlesNine:'front', siConfirmed:false, teeOff:'2027-05-21T09:00:00+02:00' };
+  let meta = { teamRow:'HHH', teamEur:'HGC', venue:'Casa Serena Golf', date:'22 maj 2027', fourballNine:'front', greensomeNine:'back', singlesNine:'front', siConfirmed:false, teeOff:'2027-05-21T09:00:00+02:00', album1:'Prag 2027', album2:'Tidigare år' };
   let siFront = [1,2,3,4,5,6,7,8,9];
   let siBack = [1,2,3,4,5,6,7,8,9];
   let ids = { fourball:[], greensome:[], singles:[] };
@@ -291,6 +297,12 @@
   let uploading = 0;
   // Team photos live in media/team_row and media/team_eur, one image each
   let teamPhotos = { row:null, eur:null };
+  // Two photo albums, one per event. Names are set under ⚙ (meta.album1/album2);
+  // photos saved before albums existed have no album field and count as a1.
+  const ALBUMS = ['a1','a2'];
+  let photoAlbum = 'a1';
+  function albumOf(p){ return p && p.album==='a2' ? 'a2' : 'a1'; }
+  function albumName(a){ return (a==='a2' ? meta.album2 : meta.album1) || (a==='a2' ? 'Album 2' : 'Album 1'); }
   let teamUploading = { row:false, eur:false };
 
   const HOLES = [1,2,3,4,5,6,7,8,9];
@@ -900,6 +912,11 @@
         <div class="field-row"><label>Speldag</label><input data-meta="date" value="${esc(meta.date)}"></div>
       </div>
       <div class="setup-block">
+        <h3>Fotoalbum</h3>
+        <div class="field-row"><label>Album 1</label><input data-meta="album1" value="${esc(meta.album1)}"></div>
+        <div class="field-row"><label>Album 2</label><input data-meta="album2" value="${esc(meta.album2)}"></div>
+      </div>
+      <div class="setup-block">
         <h3>Vilka nio hål per pass</h3>
         ${nineSel('fourball','Fyrboll')}${nineSel('greensome','Greensome')}${nineSel('singles','Singlar')}
       </div>
@@ -991,6 +1008,8 @@
     const photoInput = document.getElementById('photo-input');
     if(photoInput) photoInput.addEventListener('change', e=>{ handleFiles(Array.from(e.target.files||[])); });
     document.querySelectorAll('[data-delphoto]').forEach(b=> b.addEventListener('click', ()=> deletePhoto(b.dataset.delphoto)));
+    document.querySelectorAll('[data-movephoto]').forEach(b=> b.addEventListener('click', ()=> movePhoto(b.dataset.movephoto)));
+    document.querySelectorAll('[data-album]').forEach(b=> b.addEventListener('click', ()=>{ photoAlbum = b.dataset.album; render(); }));
     document.querySelectorAll('[data-teamphoto]').forEach(inp=> inp.addEventListener('change', e=>{ const f = e.target.files && e.target.files[0]; if(f) setTeamPhoto(inp.dataset.teamphoto, f); }));
     document.querySelectorAll('[data-teamphoto-del]').forEach(b=> b.addEventListener('click', ()=> removeTeamPhoto(b.dataset.teamphotoDel)));
     document.querySelectorAll('[data-si]').forEach(inp=> inp.addEventListener('input', (e)=>{ e.target.value = e.target.value.replace(/[^0-9]/g,''); }));
@@ -1088,7 +1107,7 @@
         const url = await downscale(f, 1100, 0.6);
         if(url.length > 900000) throw new Error('Image too large after resizing');
         const id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
-        const rec = { id, url, name:f.name||'', ts:Date.now() };
+        const rec = { id, url, name:f.name||'', ts:Date.now(), album:photoAlbum };
         await db.doc('photos/'+id).set(rec);
         photos = [rec].concat(photos.filter(p=>p.id!==id));
       }catch(err){
@@ -1142,23 +1161,36 @@
   }
 
   function renderPhotos(){
-    const tiles = photos.length ? `<div class="photo-grid">${photos.map(p=>`
+    const other = photoAlbum==='a1' ? 'a2' : 'a1';
+    const shown = photos.filter(p=>albumOf(p)===photoAlbum);
+    const count = a => photos.filter(p=>albumOf(p)===a).length;
+    const tiles = shown.length ? `<div class="photo-grid">${shown.map(p=>`
         <div class="photo-tile">
           <img src="${esc(p.url)}" alt="${esc(p.name||'Foto')}" loading="lazy">
           <button class="photo-del" data-delphoto="${esc(p.id)}">Ta bort</button>
-          <div class="photo-cap">${esc(new Date(p.ts||Date.now()).toLocaleString('sv-SE'))}</div>
+          <div class="photo-cap"><span>${esc(new Date(p.ts||Date.now()).toLocaleDateString('sv-SE'))}</span><button class="photo-move" data-movephoto="${esc(p.id)}">Flytta till ${esc(albumName(other))}</button></div>
         </div>`).join('')}</div>`
-      : `<div class="empty-note">Inga foton ännu. Lägg upp minnen från Yngsjö och helgen i Prag.</div>`;
+      : `<div class="empty-note">Inga foton i ${esc(albumName(photoAlbum))} ännu.</div>`;
     return `<div class="panel">
       <div class="section-title">Foton & minnen</div>
       ${syncMode==='local' ? `<div class="warn-banner">Firebase är inte inkopplat, så fotona stannar på den här enheten. Se README.md.</div>` : ''}
+      <div class="album-tabs">${ALBUMS.map(a=>`<button data-album="${a}" aria-pressed="${photoAlbum===a}">${esc(albumName(a))} <span>${count(a)}</span></button>`).join('')}</div>
       <div class="upload-box">
         <label for="photo-input">${uploading? 'Laddar upp…' : 'Lägg till foton'}</label>
         <input id="photo-input" type="file" accept="image/*" multiple>
-        <div class="upload-note">${syncMode==='cloud' ? 'Delas med alla som använder appen' : 'Sparas bara på den här enheten'}</div>
+        <div class="upload-note">Hamnar i <strong>${esc(albumName(photoAlbum))}</strong> · ${syncMode==='cloud' ? 'delas med alla som använder appen' : 'sparas bara på den här enheten'}</div>
       </div>
       ${tiles}
     </div>`;
+  }
+
+  async function movePhoto(pid){
+    const p = photos.find(x=>x.id===pid); if(!p || !db) return;
+    const to = albumOf(p)==='a1' ? 'a2' : 'a1';
+    const rec = Object.assign({}, p, { album:to });
+    try{ await db.doc('photos/'+pid).set(rec); photos = photos.map(x=>x.id===pid ? rec : x); }
+    catch(e){ console.error('move photo failed', e); alert('Kunde inte flytta fotot.'); }
+    render();
   }
 
   async function onStartChange(e){
