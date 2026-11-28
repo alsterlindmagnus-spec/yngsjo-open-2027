@@ -327,7 +327,7 @@
     // hcp = handicap index (null = not known yet), gid = golf-ID / club membership number
     row: [
       {n:'Johan Falk', hcp:22.8, gid:'710815-050'}, {n:'Magnus Alsterlind', hcp:8.9, gid:'12502525'},
-      {n:'Anders Ahlqvist', hcp:16.0, gid:'710209-053'}, {n:'Lars Tingvall', hcp:null, gid:'701008-012'},
+      {n:'Anders Ahlqvist', hcp:16.0, gid:'710209-053'}, {n:'Lars Tingvall', hcp:-1.5, gid:'701008-012'},
       {n:'Patrik Settlin', hcp:8.5, gid:'700901-027'}, {n:'Magnus T\u00f6veberg', hcp:18.9, gid:'701110-015'},
       {n:'Peter Piscator', hcp:6.0, gid:'710308-020'}, {n:'Andreas Olofsson', hcp:null, gid:'700819-035'},
       {n:'Torbj\u00f6rn Eriksson', hcp:null, gid:'700907-026'}
@@ -659,8 +659,8 @@
       ? `<img class="av ${side}" src="${src}" alt="${esc(name)}">`
       : `<div class="av ${side}">${esc(initials(name))}</div>`;
   }
-  // 9.1 -> "9,1", 16 -> "16,0"
-  const fmtHcp = h => Number(h).toFixed(1).replace('.', ',');
+  // 9.1 -> "9,1", 16 -> "16,0"; plus handicaps are stored negative: -1.5 -> "+1,5"
+  const fmtHcp = h => (h<0 ? '+' : '') + Math.abs(Number(h)).toFixed(1).replace('.', ',');
   const lastName = (n, fb) => (String(n||'').trim() || fb).split(' ').pop();
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
