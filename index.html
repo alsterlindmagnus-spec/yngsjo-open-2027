@@ -891,7 +891,13 @@
     return `<div class="panel">
       <div class="section-title">Lagen · ${PLAYERS.row.length + PLAYERS.eur.length} spelare</div>
       ${team('row')}${team('eur')}
-      <div class="section-title">Programmet</div>
+    </div>`;
+  }
+
+  // The weekend agenda, from PROGRAM
+  function renderProgram(){
+    return `<div class="panel">
+      <div class="section-title">Programmet · 21–23 maj 2027</div>
       ${PROGRAM.map((day,k)=>`<div class="setup-block">
         <span class="day-tag ${k?'alt':''}">${esc(day.day)}</span>
         <div class="muted-mini" style="margin-bottom:2px">${esc(day.place)}</div>
@@ -948,7 +954,7 @@
     </div>`;
   }
 
-  const TABS = [['start','Start'],['info','Lagen'],['fourball','Fyrboll'],['greensome','Greensome'],['singles','Singlar'],['leaderboard','Ställning'],['photos','Foton']];
+  const TABS = [['start','Start'],['info','Lagen'],['program','Program'],['fourball','Fyrboll'],['greensome','Greensome'],['singles','Singlar'],['leaderboard','Ställning'],['photos','Foton']];
 
   function render(){
     const app = document.getElementById('app');
@@ -958,6 +964,7 @@
     else if(activeTab==='leaderboard') body = renderLeaderboard();
     else if(activeTab==='start') body = renderStart();
     else if(activeTab==='info') body = renderInfo();
+    else if(activeTab==='program') body = renderProgram();
     else if(activeTab==='photos') body = renderPhotos();
     else if(FORMATS[activeTab]) body = renderFormatTab(activeTab);
 

@@ -8,7 +8,7 @@ Everything is in one file, `index.html`. There is no build step, no framework an
 
 ## How the app works
 
-- **Tabs:** Start (countdown), Lagen (squads and the weekend programme), Fyrboll, Greensome, Singlar, Ställning (standings), Foton (shared photo wall). ⚙ opens settings.
+- **Tabs:** Start (countdown), Lagen (squads and team photos), Program (the weekend agenda and the course), Fyrboll, Greensome, Singlar, Ställning (standings), Foton (shared photo wall). ⚙ opens settings.
 - **Formats:** three sessions of 9 holes each: Fyrboll (session 1), Greensome (session 2) and Singlar (session 3). Which nine each session plays is set under ⚙.
 - **Scoring:** each match card is marked hole by hole. Tap the winning team's cell once for **V** (1 hole point), tap again for **D** (halved, ½ each), and tap a third time to clear. The other team's cell shows F automatically.
 - **Standings:** once all 9 holes of a match are marked, the team with more hole points wins the match and gets **1 point**, whatever the margin. A match level on hole points gives ½ each. Matches in progress show their live hole score but add nothing yet. Half the matches plus ½ wins the trophy.
