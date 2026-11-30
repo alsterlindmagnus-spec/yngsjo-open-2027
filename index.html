@@ -227,6 +227,60 @@
   .loading{ text-align:center; padding:80px 20px; color:var(--ink-soft); font-size:13px; }
   .loading .crest{ width:64px; height:64px; margin:0 auto 16px; }
   .loading .crest svg{ width:38px; height:38px; }
+
+  /* ---------- Computer version ----------
+     Phones get the single column above. Tablets get it a little wider, and screens of
+     900px+ switch to a wide layout with full-width bars and multi-column sections. */
+  @media (min-width:600px){
+    #app{ max-width:720px; }
+    .photo-grid{ grid-template-columns:repeat(3,1fr); }
+  }
+  @media (min-width:900px){
+    #app{ max-width:1180px; padding-left:28px; padding-right:28px; }
+    /* bars stay full-bleed while their content lines up with the page */
+    header.top{ padding-left:0; padding-right:0; box-shadow:0 0 0 100vmax #07140e; clip-path:inset(0 -100vmax); }
+    nav.tabs{ justify-content:center; gap:4px; overflow:visible; box-shadow:0 0 0 100vmax #07140e; clip-path:inset(0 -100vmax); }
+    nav.tabs button{ flex:0 0 auto; padding:13px 18px; font-size:13.5px; }
+    .cd-bar{ box-shadow:0 0 0 100vmax var(--card-2); clip-path:inset(0 -100vmax); padding:8px 10px; }
+    .panel{ padding:26px 0 8px; }
+    .section-title{ font-size:12px; margin:22px 0 12px; }
+
+    .start-grid{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:36px; align-items:center; }
+    .start-grid .trophy-wrap{ margin:0; }
+    .start-grid .trophy-img{ max-height:80vh; }
+    .hero{ padding:40px 28px 34px; }
+    .hero h2{ font-size:86px; }
+    .hero p{ font-size:24px; }
+    .cd-unit{ max-width:112px; padding:14px 0; }
+    .cd-num{ font-size:44px; }
+
+    .team-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+    .team-grid .team-card{ margin-bottom:0; }
+    .team-list{ padding:12px 16px 14px; }
+    .team-list li{ font-size:13px; }
+
+    .program-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; align-items:stretch; }
+    .program-grid .setup-block{ margin-bottom:0; }
+
+    .match-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+    .match-grid .match-card{ margin-bottom:0; }
+    .add-match-btn{ margin-top:16px; }
+    .res-btn{ max-width:40px; height:36px; font-size:14px; }
+
+    .lb-total, .bar, .titles{ max-width:760px; margin-left:auto; margin-right:auto; }
+    .lb-box .pts{ font-size:72px; }
+    .bar{ height:12px; }
+    .lb-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; align-items:start; }
+    .lb-grid .lb-format{ margin-bottom:0; }
+    .titles{ margin-top:18px; }
+
+    .photo-grid{ grid-template-columns:repeat(4,1fr); gap:12px; }
+    .photo-tile img{ height:210px; }
+    .album-tabs, .upload-box{ max-width:720px; margin-left:auto; margin-right:auto; }
+    .album-tabs{ margin-bottom:14px; }
+
+    .setup-panel{ max-width:760px; margin:0 auto; }
+  }
 </style>
 </head>
 <body>
@@ -865,15 +919,16 @@
       <div class="bar"><div class="fill-row" style="width:${rowPct}%"></div><div style="width:${restPct}%"></div><div class="fill-eur" style="width:${eurPct}%"></div></div>
       ${winner ? `<div class="win-note">Team ${esc(winner)} har vunnit pokalen!</div>` : ''}
       <div class="empty-note" style="margin-bottom:14px;">${r.decidedCount} av ${r.total} matcher klara${r.total?` · ${fmtPts(toWin)} poäng vinner pokalen`:''}<br>1 poäng per vunnen match, ½ var vid delad match</div>
-      ${TYPES.map(block).join('')}
+      <div class="lb-grid">${TYPES.map(block).join('')}</div>
       ${titlesBlock()}
     </div>`;
   }
 
   // Opening tab. Drop a Trophy.jpeg next to index.html and it shows above the title.
   function renderStart(){
-    return `<div class="panel">
+    return `<div class="panel start-grid">
       <div class="trophy-wrap"><img class="trophy-img" src="Trophy.jpeg" alt="Yngsjö Open-pokalen" onerror="this.parentNode.remove()"></div>
+      <div class="start-main">
       <div class="hero">
         <span class="pill"><i></i>21–23 maj 2027 · Prag</span>
         <h2>Yngsjö Open<span>2027</span></h2>
@@ -885,6 +940,7 @@
       </div>
       <div class="countdown" id="countdown">${countdownInner()}</div>
       ${titlesBlock()}
+      </div>
     </div>`;
   }
 
@@ -911,7 +967,7 @@
     };
     return `<div class="panel">
       <div class="section-title">Lagen · ${PLAYERS.row.length + PLAYERS.eur.length} spelare</div>
-      ${team('row')}${team('eur')}
+      <div class="team-grid">${team('row')}${team('eur')}</div>
     </div>`;
   }
 
@@ -919,11 +975,11 @@
   function renderProgram(){
     return `<div class="panel">
       <div class="section-title">Programmet · 21–23 maj 2027</div>
-      ${PROGRAM.map((day,k)=>`<div class="setup-block">
+      <div class="program-grid">${PROGRAM.map((day,k)=>`<div class="setup-block">
         <span class="day-tag ${k?'alt':''}">${esc(day.day)}</span>
         <div class="muted-mini" style="margin-bottom:2px">${esc(day.place)}</div>
         ${day.items.map(s=>`<div class="schedule-item"><div class="time">${esc(s.time)}</div><div class="desc"><strong>${esc(s.title)}</strong>${s.desc?`<span>${esc(s.desc)}</span>`:''}</div></div>`).join('')}
-      </div>`).join('')}
+      </div>`).join('')}</div>
       <div class="section-title">Banan</div>
       <div class="setup-block">
         <div class="warn-banner"><strong>Banvalet pågår.</strong> Banan är inte bokad ännu. Casa Serena är ett av alternativen.</div>
@@ -972,7 +1028,7 @@
       .filter(Boolean).map(w=>`<div class="warn-banner">${w}</div>`).join('');
     return `<div class="panel">${warn}
       <div class="section-title">Pass ${f.n} · ${f.name} <span class="nine-pill">${nineOf(type)==='back'?'hål 10–18':'hål 1–9'}</span></div>
-      ${ids[type].length ? ids[type].map(f.card).join('') : `<div class="empty-note">${f.empty}</div>`}
+      ${ids[type].length ? `<div class="match-grid">${ids[type].map(f.card).join('')}</div>` : `<div class="empty-note">${f.empty}</div>`}
       <button class="add-match-btn" data-add="${type}">${f.add}</button>
     </div>`;
   }

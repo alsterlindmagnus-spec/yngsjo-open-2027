@@ -8,6 +8,7 @@ Everything is in one file, `index.html`. There is no build step, no framework an
 
 ## How the app works
 
+- **Computer and mobile:** one page that adapts to the screen. Phones get a single column; screens 900 px and wider get a wide layout (trophy next to the title, both teams side by side, the three programme days in columns, match cards in two columns, the standings in three columns, four photos per row).
 - **Tabs:** Start (countdown), Lagen (squads and team photos), Program (the weekend agenda and the course), Fyrboll, Greensome, Singlar, Ställning (standings), Foton (shared photo wall). ⚙ opens settings.
 - **Formats:** three sessions of 9 holes each: Fyrboll (session 1), Greensome (session 2) and Singlar (session 3). Which nine each session plays is set under ⚙.
 - **Scoring:** each match card is marked hole by hole. Tap the winning team's cell once for **V** (1 hole point), tap again for **D** (halved, ½ each), and tap a third time to clear. The other team's cell shows F automatically.
